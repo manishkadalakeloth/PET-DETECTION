@@ -1,0 +1,5 @@
+{
+  "use_ocr_timestamp": true,
+  "video_start_time": "08:35:47",
+  "description": "Timestamp Configuration - use_ocr_timestamp: true=OCR mode, false=Calculated mode"
+}

@@ -1,0 +1,5 @@
+{
+  "mumbai_mode": false,
+  "config_file": "mongodb_config.properties",
+  "description": "Region Configuration - false=Rajasthan, true=Maharashtra"
+}

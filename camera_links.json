@@ -1,0 +1,8 @@
+{
+  "main_mid": "rtsp://192.168.0.205:554/sms/HCPEurl/commonvideobiz_OgXUELRPVj09aVFo47tqFtfG%2B7rVVKLgNOtOGs4V0534Ek1QcJEt79suuDRpqUf5NOel5AQd0lKGcbj70G9rgEQjqZj8o8djSLp8oVIt0qP7oxFItVI%2Bus9Ga1%2Bqf7ZqqpAP8MROwMEC1WLqVyCjskIfNM7Izyp7MFJQhRbKwk8Bppcf%2FOfzgnde7dJ1hjGhfSVyLdn8VjJCqNcXIcvb5Zkia%2FiPkyB7T4qoIqbEkGPa1CaBjzBAQbxKJ6aIgNXdtzWACNQlfyHfZY2l425VDg%3D%3D?playBackMode=1",
+  "main_right": "rtsp://192.168.0.205:554/sms/HCPEurl/commonvideobiz_OgXUELRPVj09aVFo47tqFtfG%2B7rVVKLgNOtOGs4V050Rbr642d3PLL3isIRSFvQBr9ay1xlDlF%2FoASpp0oBs5XNafp%2FOfOXZFpYjnlJ5jsq04DoCCF874OURMCpcGhQxfrqzn%2Bu83zzlWhIFm7To1nANlpGD4bDrJDZyN6LbQpr6zHqZ4EOwYTBzywT%2BjqiKghv4IJp2ooHga%2FmUT0l5QhI9sIzADfciYyDDxgXyZnBq4zdYBi1kgDHyOZP%2FDIVd%2FbjQHDUEksrqSB%2B448SnlQ%3D%3D?playBackMode=1",
+  "main_left": "rtsp://example.com/main_left",
+  "aux_mid": "rtsp://example.com/aux_mid",
+  "aux_right": "rtsp://example.com/aux_right",
+  "aux_left": "rtsp://example.com/aux_left"
+}

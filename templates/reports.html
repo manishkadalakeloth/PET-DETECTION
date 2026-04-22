@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Generator | Super App</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --primary-dim: rgba(0, 243, 255, 0.15);
+            --secondary: #ff2d75;
+            --success: #00ff88;
+            --alert: #ff4444;
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-input: #1a1a25;
+            --border: #2a2a3a;
+            --text: #e0e0e0;
+            --text-dim: #888;
+            --font-head: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-body: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-dark);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            margin-bottom: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            text-decoration: none;
+            font-weight: 600;
+            font-family: var(--font-head);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .back-btn:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        .header {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+
+        .header:hover {
+            border-color: rgba(0, 243, 255, 0.3);
+        }
+
+        .header h1 {
+            font-family: var(--font-head);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .header p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+            align-items: flex-end;
+        }
+
+        @media (max-width: 1000px) {
+            .controls {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-family: var(--font-head);
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        select:hover {
+            border-color: var(--primary);
+        }
+
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+
+        .btn {
+            font-family: var(--font-head);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 18px 25px;
+            border: 2px solid var(--primary);
+            background: rgba(0, 243, 255, 0.05);
+            color: var(--primary);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            height: 60px;
+            /* Force consistent height */
+        }
+
+        .btn:hover:not(:disabled) {
+            background: rgba(0, 243, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            border-color: var(--success);
+            color: var(--success);
+            background: rgba(0, 255, 136, 0.03);
+            box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.1);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: rgba(0, 255, 136, 0.1);
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.3), inset 0 0 15px rgba(0, 255, 136, 0.2);
+        }
+
+        .btn-amber {
+            border-color: #f39c12;
+            color: #f39c12;
+            background: rgba(243, 156, 18, 0.03);
+            box-shadow: inset 0 0 10px rgba(243, 156, 18, 0.1);
+        }
+
+        .btn-amber:hover:not(:disabled) {
+            background: rgba(243, 156, 18, 0.1);
+            box-shadow: 0 0 25px rgba(243, 156, 18, 0.3), inset 0 0 15px rgba(243, 156, 18, 0.2);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .info-card h3 {
+            font-family: var(--font-head);
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .info-value {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .status-message {
+            padding: 15px 20px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary);
+            background: rgba(0, 243, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .status-message.success {
+            border-left-color: var(--success);
+            background: rgba(0, 255, 136, 0.05);
+            color: var(--success);
+        }
+
+        .status-message.error {
+            border-left-color: var(--alert);
+            background: rgba(255, 68, 68, 0.05);
+            color: var(--alert);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0, 243, 255, 0.2);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .download-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+            text-decoration: none;
+            font-family: var(--font-head);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+
+        .download-link:hover {
+            background: rgba(0, 255, 136, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .download-link.csv {
+            background: rgba(243, 156, 18, 0.1);
+            border: 1px solid #f39c12;
+            color: #f39c12;
+        }
+
+        .download-link.csv:hover {
+            background: rgba(243, 156, 18, 0.2);
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.2);
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+        }
+
+        .feature-list li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+    <!-- Shared Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <a href="/" class="back-btn">
+            <i class="fas fa-arrow-left"></i> RETURN TO MISSION CONTROL
+        </a>
+
+            <div class="header">
+                <h1><i class="fas fa-file-invoice"></i> REPORT GENERATOR</h1>
+                <p>Generate comprehensive batch verification reports with images and timing data</p>
+
+                <div class="controls">
+                    <div class="form-group">
+                        <label>LOCATION</label>
+                        <select id="location">
+                            <option value="">Select Location</option>
+                            {% for id, name in dropdown_data.locations %}
+                            <option value="{{ id }}">{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>DATE</label>
+                        <select id="date">
+                            <option value="">Select Date</option>
+                            {% for d in dropdown_data.dates %}
+                            <option value="{{ d }}">{{ d }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>BATCH NUMBER</label>
+                        <select id="batch">
+                            <option value="">Select Batch</option>
+                            {% for b in dropdown_data.batches %}
+                            <option value="{{ b }}">{{ b }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-success" id="generateBtn">
+                            <i class="fas fa-file-pdf"></i> GENERATE PDF
+                        </button>
+                        <button class="btn btn-amber" id="generateCsvBtn">
+                            <i class="fas fa-file-csv"></i> GENERATE CSV
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Card -->
+            <div class="info-card">
+                <h3><i class="fas fa-info-circle"></i> REPORT FEATURES</h3>
+                <ul class="feature-list">
+                    <li>All detected participants (BIBs) with images</li>
+                    <li>Timing information (lap times, timestamps)</li>
+                    <li>Camera and lap details for each frame</li>
+                    <li>Optimized images for smaller file size</li>
+                    <li>Professional PDF layout with tables</li>
+                    <li>Smart frame filtering (no duplicates)</li>
+                </ul>
+            </div>
+
+            <!-- Status Area -->
+            <div id="statusArea"></div>
+        </div>
+
+        <script>
+            const generateBtn = document.getElementById('generateBtn');
+            const statusArea = document.getElementById('statusArea');
+
+            generateBtn.onclick = async function () {
+                const location_id = document.getElementById('location').value;
+                const date = document.getElementById('date').value;
+                const batch_no = document.getElementById('batch').value;
+
+                if (!location_id) {
+                    showStatus('Please select a location', 'error');
+                    return;
+                }
+
+                if (!date) {
+                    showStatus('Please select a date', 'error');
+                    return;
+                }
+
+                if (!batch_no) {
+                    showStatus('Please select a batch number', 'error');
+                    return;
+                }
+
+                // Show loading
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> GENERATING...';
+
+                statusArea.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p style="color: var(--text-dim);">Generating PDF report... This may take a few minutes.</p>
+                </div>
+            `;
+
+                try {
+                    const res = await fetch('/generate_pdf_report', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            location_id: location_id,
+                            date: date,
+                            batch_no: batch_no
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (data.success) {
+                        showStatus(
+                            `PDF generated successfully!<br>
+                        <strong>File:</strong> ${data.filename}<br>
+                        <strong>Size:</strong> ${data.file_size || 'N/A'}<br>
+                        <strong>BIBs:</strong> ${data.total_bibs || 'N/A'}<br>
+                        <strong>Frames:</strong> ${data.total_frames || 'N/A'}<br>
+                        <a href="/download_pdf/${data.filename}" class="download-link" download>
+                            <i class="fas fa-download"></i> DOWNLOAD PDF
+                        </a>`,
+                            'success'
+                        );
+                    } else {
+                        showStatus(`Error: ${data.message}`, 'error');
+                    }
+
+                } catch (err) {
+                    console.error('Error:', err);
+                    showStatus(`Error generating PDF: ${err.message}`, 'error');
+                } finally {
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="fas fa-file-pdf"></i> GENERATE PDF';
+                }
+            };
+
+            const generateCsvBtn = document.getElementById('generateCsvBtn');
+            generateCsvBtn.onclick = async function () {
+                const location_id = document.getElementById('location').value;
+                const date = document.getElementById('date').value;
+                const batch_no = document.getElementById('batch').value;
+
+                if (!location_id || !date || !batch_no) {
+                    showStatus('Please select Location, Date, and Batch', 'error');
+                    return;
+                }
+
+                // Show loading
+                generateCsvBtn.disabled = true;
+                generateCsvBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> GENERATING...';
+
+                statusArea.innerHTML = `
+                <div class="loading">
+                    <div class="spinner" style="border-top-color: #f39c12;"></div>
+                    <p style="color: var(--text-dim);">Generating CSV report... Please wait.</p>
+                </div>
+            `;
+
+                try {
+                    const res = await fetch('/generate_csv_report', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            location_id: location_id,
+                            date: date,
+                            batch_no: batch_no
+                        })
+                    });
+
+                    const data = await res.json();
+
+                    if (data.success) {
+                        showStatus(
+                            `CSV generated successfully!<br>
+                        <strong>File:</strong> ${data.filename}<br>
+                        <strong>BIBs:</strong> ${data.total_bibs || 'N/A'}<br>
+                        <a href="/download_csv/${data.filename}" class="download-link csv" download>
+                            <i class="fas fa-download"></i> DOWNLOAD CSV
+                        </a>`,
+                            'success'
+                        );
+                    } else {
+                        showStatus(`Error: ${data.message}`, 'error');
+                    }
+
+                } catch (err) {
+                    console.error('Error:', err);
+                    showStatus(`Error generating CSV: ${err.message}`, 'error');
+                } finally {
+                    generateCsvBtn.disabled = false;
+                    generateCsvBtn.innerHTML = '<i class="fas fa-file-csv"></i> GENERATE CSV';
+                }
+            };
+
+            function showStatus(message, type = 'info') {
+                statusArea.innerHTML = `
+                <div class="status-message ${type}">
+                    ${message}
+                </div>
+            `;
+            }
+        </script>
+
+        <!-- Form Persistence -->
+        <script src="{{ url_for('static', filename='js/form-persistence.js') }}"></script>
+</body>
+
+</html>

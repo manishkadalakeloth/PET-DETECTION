@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super App — Race Detection System</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Prefetch common pages for instant navigation -->
+    <link rel="prefetch" href="/ocr">
+    <link rel="prefetch" href="/lapwise_page">
+    <link rel="prefetch" href="/framecut_page">
+    <link rel="prefetch" href="/framecut_detection_page">
+    <link rel="prefetch" href="/manual_tagging">
+    <link rel="prefetch" href="/reports_page">
+    <link rel="prefetch" href="/bib_viewer">
+    <link rel="prefetch" href="/framecut_viewer">
+    <link rel="prefetch" href="/statistics_page">
+
+    <!-- Three.js for AI Assistant -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+</head>
+
+
+<body>
+
+    <!-- 3D AI ASSISTANT HOLOGRAPHIC HEAD -->
+    <div id="ai-assistant-container">
+        <div class="ai-glow-orbit"></div>
+    </div>
+
+
+    <!-- HAMBURGER BUTTON -->
+    <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- THEME TOGGLE — top-right floating pill -->
+    <button id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Light / Dark" style="position:fixed; top:14px; right:20px; z-index:1100;
+               display:flex; align-items:center; gap:7px;
+               padding:7px 16px;
+               background:rgba(0,243,255,0.08); border:1.5px solid var(--primary);
+               border-radius:50px; color:var(--primary);
+               font-family:'Segoe UI',sans-serif; font-size:0.72rem; font-weight:600;
+               cursor:pointer; letter-spacing:1px; text-transform:uppercase;
+               box-shadow:0 2px 14px rgba(0,243,255,0.18);
+               transition:all 0.2s ease;">
+        <i class="fas fa-moon" id="themeIcon"></i>
+        <span id="themeText">DARK</span>
+    </button>
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+        <div class="logo-area">
+            <img src="{{ url_for('static', filename='images/timing_logo.png') }}" alt="TIMING"
+                style="height: 40px; width: auto;">
+            <div class="logo-sub">RACE DETECTION SYSTEM</div>
+        </div>
+
+        <div class="nav-links">
+            <a href="/db-config" class="nav-btn" style="text-decoration:none;">
+                <i class="fas fa-database"></i> <span>SETUP DB</span>
+            </a>
+            <button class="nav-btn active" onclick="window.scrollTo(0,0); toggleSidebar();">
+                <i class="fas fa-th-large"></i> <span>Mission Control</span>
+            </button>
+            <button class="nav-btn" id="ocrNavBtn" onclick="window.location.href='/ocr';">
+                <i class="fas fa-clock"></i> <span>OCR Timestamp</span>
+            </button>
+            <button class="nav-btn" id="lapwiseNavBtn" onclick="window.location.href='/lapwise_page';">
+                <i class="fas fa-layer-group"></i> <span>Lapwise</span>
+            </button>
+            <button class="nav-btn" id="framecutfaceNavBtn" onclick="window.location.href='/framecut_page';">
+                <i class="fas fa-cut"></i> <span>Framecut</span>
+            </button>
+            <button class="nav-btn" id="bibFramecutNavBtn" onclick="window.location.href='/framecut_detection_page';">
+                <i class="fas fa-user-check"></i> <span>Face+BIB Framecut</span>
+            </button>
+            <button class="nav-btn" id="manualTaggingNavBtn" onclick="window.location.href='/manual_tagging';">
+                <i class="fas fa-tags"></i> <span>Manual Tagging</span>
+            </button>
+            <button class="nav-btn" id="reportsNavBtn" onclick="window.location.href='/reports_page';">
+                <i class="fas fa-file-invoice"></i> <span>REPORTS [PDF + CSV]</span>
+            </button>
+            <button class="nav-btn" id="bibViewerNavBtn" onclick="window.location.href='/bib_viewer';">
+                <i class="fas fa-id-badge"></i> <span>BIB Viewer</span>
+            </button>
+            <button class="nav-btn" id="framecutViewerNavBtn" onclick="window.location.href='/framecut_viewer';">
+                <i class="fas fa-images"></i> <span>Framecut Viewer</span>
+            </button>
+            <button class="nav-btn" id="statisticsNavBtn" onclick="window.open('/statistics_page', '_blank');">
+                <i class="fas fa-chart-bar"></i> <span>Statistics</span>
+            </button>
+            <button class="nav-btn" id="outputFNavBtn" onclick="window.location.href='/output_F';">
+                <i class="fas fa-trash-alt"></i> <span>Delete Output F</span>
+            </button>
+            <button class="nav-btn nav-btn-face" id="detectionGapsNavBtn"
+                onclick="window.location.href='/detection_gaps';">
+                <i class="fas fa-user-check"></i> <span>Face Check</span>
+            </button>
+        </div>
+
+        <div class="sys-stat">
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                <span>SYSTEM STATUS</span>
+                <span style="color:var(--success)">ONLINE</span>
+            </div>
+            <div style="height:2px; background:#333; width:100%; margin-bottom:15px;">
+                <div style="height:100%; width:100%; background:var(--success); box-shadow:0 0 10px var(--success);">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT -->
+    <div class="main-wrapper">
+
+        <header class="top-bar">
+            <div class="page-header">
+                <h1>Command Interface</h1>
+                <p>Multi-Vector RTSP Stream Management</p>
+                <div style="margin-top:10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                    <button class="cyber-btn cyber-btn-secondary"
+                        style="width:auto; padding:8px 20px; font-size:0.8rem;" onclick="syncAllTime()">
+                        <i class="fas fa-sync"></i> SYNC TIME TO ALL CHANNELS
+                    </button>
+                    <span style="color:#666; font-size:0.8rem;">*Sets CH2 & CH3 to match CH1</span>
+
+                    <button class="cyber-btn cyber-btn-secondary"
+                        style="width:auto; padding:8px 20px; font-size:0.8rem; background:#ff4444;"
+                        onclick="clearAllFormData()" title="Clear all saved form data for this session">
+                        <i class="fas fa-trash"></i> CLEAR FORM DATA
+                    </button>
+                    <span style="color:#666; font-size:0.8rem;">
+                        <i class="fas fa-info-circle"></i> Form data persists while tab is open (clears when tab closes)
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <div id="contentGrid" class="channels-container">
+            <form id="streamForm" autocomplete="off" style="display:contents;">
+                {% for n in [1, 2, 3] %}
+                <div class="tech-card card-scroll">
+                    <div class="tech-card-inner">
+                        <div class="card-head">
+                            <div class="ch-title"><i class="fas fa-video"></i> CHANNEL 0{{ n }}</div>
+                            <div class="ch-badge">IDLE</div>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="control-label">RTSP Feed URL</label>
+                            <input type="url" id="rtsp{{ n }}" class="tech-input" placeholder="rtsp://..." />
+                        </div>
+
+                        <div class="split-row">
+                            <div class="control-group">
+                                <label class="control-label">Start Time</label>
+                                <input type="datetime-local" id="begin{{ n }}" class="tech-input" step="1" />
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">End Time</label>
+                                <input type="datetime-local" id="end{{ n }}" class="tech-input" step="1" />
+                            </div>
+                        </div>
+
+                        <div class="split-row">
+                            <div class="control-group">
+                                <label class="control-label">Venue Site</label>
+                                <select id="venue{{ n }}" class="tech-input">
+                                    <option value="">-- SELECT --</option>
+                                    {% for id, name in dropdown_data.locations %}
+                                    <option value="{{ id }}">{{ name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label class="control-label">Event Date</label>
+                                <input type="date" id="date{{ n }}" class="tech-input" />
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <label class="control-label">Batch Identifiers</label>
+                            <div
+                                style="max-height: 200px; overflow-y: auto; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 10px;">
+                                {% for b in dropdown_data.batches %}
+                                <div style="display: flex; align-items: center; gap: 10px; padding: 5px 0;">
+                                    <input type="checkbox" id="batch{{ n }}_{{ b }}" name="batch{{ n }}" value="{{ b }}"
+                                        style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;" />
+                                    <label for="batch{{ n }}_{{ b }}"
+                                        style="cursor: pointer; color: #ddd; font-size: 0.9rem; margin: 0;">
+                                        Batch {{ b }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:10px; margin-top: 10px;">
+                            <input type="checkbox" id="display{{ n }}" checked
+                                style="width:18px; height:18px; accent-color:var(--primary);" />
+                            <span style="font-weight:700; font-size:0.85rem; color: #888;">VISUAL FEED</span>
+                        </div>
+
+                        <div style="margin-top:15px;">
+                            <button type="button" class="cyber-btn" style="padding:12px; font-size:0.7rem;"
+                                onclick="startCamera({{ n }})">
+                                <i class="fas fa-bolt"></i> DEPLOY CH0{{ n }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </form>
+
+            <!-- SIDE PANEL — 4th column for floating button cards -->
+            <div id="sidePanel" class="tech-card" style="display:none; flex-direction:column;">
+                <div class="tech-card-inner" style="display:flex; flex-direction:column; height:100%; padding:12px;">
+
+                    <!-- PANEL: MUMBAI MODE -->
+                    <div id="panelMumbai" style="display:none;">
+                        <div class="card-head" style="flex-shrink:0;">
+                            <div class="ch-title" style="color:#ff6b6b;"><i class="fas fa-map-marker-alt"></i> REGION
+                                CONFIG</div>
+                            <button onclick="closePanel()"
+                                style="background:none; border:none; color:#ff6b6b; font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+                        </div>
+                        <div
+                            style="background:rgba(255,107,107,0.07); border:1px solid rgba(255,107,107,0.3); border-radius:8px; padding:20px; margin-bottom:15px;">
+                            <div
+                                style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                                <div>
+                                    <div style="font-size:0.8rem; color:#ff6b6b;">MUMBAI MODE</div>
+                                    <div style="font-size:0.72rem; color:#888; margin-top:3px;">Rajasthan / Maharashtra
+                                        config</div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="mumbaiTogglePanel" onchange="toggleMumbaiMode()">
+                                    <span class="slider slider-red"></span>
+                                </label>
+                            </div>
+                            <div id="mumbaiStatusPanel"
+                                style="font-size:0.78rem; color:#888; padding:8px; background:rgba(0,0,0,0.3); border-radius:5px;">
+                                Loading...</div>
+                        </div>
+                        <div
+                            style="background:rgba(0,0,0,0.25); border:1px solid #2a2a3a; border-radius:8px; padding:12px;">
+                            <div style="font-size:0.65rem; color:#555; letter-spacing:1px; margin-bottom:6px;">CONFIG
+                                FILES</div>
+                            <div style="font-size:0.75rem; color:#aaa;"><span style="color:#ff6b6b;">OFF</span> →
+                                mongodb_config.properties</div>
+                            <div style="font-size:0.75rem; color:#aaa; margin-top:4px;"><span
+                                    style="color:#ff6b6b;">ON</span> → mongodb_config_maha.properties</div>
+                            <div style="font-size:0.7rem; color:#555; margin-top:8px;">⚠ Page reloads after switching.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: OCR TIMESTAMP -->
+                    <div id="panelOCR" style="display:none;">
+                        <div class="card-head" style="flex-shrink:0;">
+                            <div class="ch-title"><i class="fas fa-clock"></i> TIMESTAMP MODE</div>
+                            <button onclick="closePanel()"
+                                style="background:none; border:none; color:var(--primary); font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+                        </div>
+                        <div
+                            style="background:rgba(0,243,255,0.05); border:1px solid rgba(0,243,255,0.25); border-radius:8px; padding:20px; margin-bottom:15px;">
+                            <div
+                                style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                                <div>
+                                    <div style="font-size:0.8rem; color:var(--primary);">OCR TIMESTAMP</div>
+                                    <div style="font-size:0.72rem; color:#888; margin-top:3px;">OCR feed vs calculated
+                                        time</div>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="timestampTogglePanel" onchange="toggleTimestampMode()">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div id="toggleStatusPanel"
+                                style="font-size:0.78rem; color:#888; padding:8px; background:rgba(0,0,0,0.3); border-radius:5px;">
+                                Loading...</div>
+                        </div>
+                        <div
+                            style="background:rgba(0,0,0,0.25); border:1px solid #2a2a3a; border-radius:8px; padding:12px;">
+                            <div style="font-size:0.65rem; color:#555; letter-spacing:1px; margin-bottom:6px;">MODE INFO
+                            </div>
+                            <div style="font-size:0.75rem; color:#aaa;"><span style="color:var(--primary);">ON</span> →
+                                OCR reads timestamp from video frame</div>
+                            <div style="font-size:0.75rem; color:#aaa; margin-top:4px;"><span
+                                    style="color:var(--primary);">OFF</span> → Timestamp calculated from start time
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: ANALYTICS -->
+                    <div id="panelAnalytics" style="display:none; flex-direction:column; height:100%;">
+                        <div class="card-head" style="flex-shrink:0;">
+                            <div class="ch-title"><i class="fas fa-chart-pie"></i> DATA ANALYTICS</div>
+                            <button onclick="closePanel()"
+                                style="background:none; border:none; color:var(--primary); font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+                        </div>
+                        <div
+                            style="flex-shrink:0; display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+                            <select id="dashLocationPanel" class="tech-input"
+                                style="padding:6px 8px; font-size:0.75rem;">
+                                <option value="">VENUE</option>
+                                {% for id, name in dropdown_data.locations %}
+                                <option value="{{ id }}">{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="date" id="dashDatePanel" class="tech-input"
+                                style="padding:6px 8px; font-size:0.75rem; min-width:0;">
+                        </div>
+                        <button type="button" id="fetchBtnPanel" class="cyber-btn"
+                            style="flex-shrink:0; padding:8px; font-size:0.65rem; letter-spacing:1px; margin-bottom:8px;"
+                            onclick="fetchAnalyticsData()">
+                            <i class="fas fa-search"></i> RETRIEVE DATA
+                        </button>
+                        <div id="dashboardLocation"
+                            style="flex-shrink:0; color:var(--primary); text-transform:uppercase; text-align:center; font-size:0.7rem; min-height:18px; margin-bottom:6px;">
+                        </div>
+                        <div
+                            style="flex:1; overflow-y:auto; overflow-x:auto; min-height:0; scrollbar-width:thin; scrollbar-color:#333 transparent;">
+                            <table style="width:100%; border-collapse:collapse; font-size:0.72rem;">
+                                <thead
+                                    style="background:rgba(0,243,255,0.1); color:var(--primary); position:sticky; top:0;">
+                                    <tr>
+                                        <th style="padding:6px 5px; text-align:left;">BATCH</th>
+                                        <th style="padding:6px 5px; text-align:left;">CLASS</th>
+                                        <th style="padding:6px 5px; text-align:left;">START</th>
+                                        <th style="padding:6px 5px; text-align:left;">END</th>
+                                        <th style="padding:6px 5px; text-align:left;">CNT</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultsBodyPanel" style="color:#ddd;"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: INITIATE/CONFIRM -->
+                    <div id="panelInitiate" style="display:none; flex-direction:column; height:100%;">
+                        <div class="card-head" style="flex-shrink:0;">
+                            <div class="ch-title"><i class="fas fa-power-off"></i> REVIEW CONFIG</div>
+                            <button onclick="closePanel()"
+                                style="background:none; border:none; color:var(--primary); font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+                        </div>
+                        <div
+                            style="flex:1; overflow-y:auto; overflow-x:auto; min-height:0; margin-bottom:10px; scrollbar-width:thin; scrollbar-color:#333 transparent;">
+                            <table style="width:100%; border-collapse:collapse; font-size:0.72rem;">
+                                <thead
+                                    style="background:rgba(0,243,255,0.1); color:var(--primary); position:sticky; top:0;">
+                                    <tr>
+                                        <th style="padding:6px 5px; text-align:left;">UNIT</th>
+                                        <th style="padding:6px 5px; text-align:left;">VENUE</th>
+                                        <th style="padding:6px 5px; text-align:left;">BATCHES</th>
+                                        <th style="padding:6px 5px; text-align:left;">DATE</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="confirmationTableBodyPanel" style="color:#ddd;"></tbody>
+                            </table>
+                        </div>
+                        <div style="flex-shrink:0; display:flex; flex-direction:column; gap:8px;">
+                            <button type="button" class="cyber-btn"
+                                style="padding:10px; font-size:0.65rem; letter-spacing:1px;" onclick="confirmStart()">
+                                <i class="fas fa-power-off"></i> INITIATE STREAMS
+                            </button>
+                            <button type="button" class="cyber-btn cyber-btn-secondary"
+                                style="padding:8px; font-size:0.65rem; letter-spacing:1px;" onclick="closePanel()">
+                                CANCEL
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- PANEL: CAM'S LINKS -->
+                    <div id="panelCamsLinks" style="display:none; flex-direction:column; height:100%;">
+                        <div class="card-head"
+                            style="flex-shrink:0; display:flex; justify-content:space-between; align-items:center;">
+                            <div class="ch-title"><i class="fas fa-video"></i> CAMERA LINKS</div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button id="btnEditCams" onclick="toggleEditCamsLinks()"
+                                    style="padding:6px 14px; font-size:0.75rem; display:flex; align-items:center; gap:6px; background:transparent; border:2px solid #ffc107; color:#ffc107; border-radius:20px; cursor:pointer; font-weight:600; text-transform:uppercase;">
+                                    <i class="fas fa-edit"></i> Alter
+                                </button>
+                                <button id="btnSaveCams" onclick="saveCamsLinks()"
+                                    style="padding:6px 14px; font-size:0.75rem; display:none; align-items:center; gap:6px; background:#00e676; border:2px solid #00e676; color:#000; border-radius:20px; cursor:pointer; font-weight:600; text-transform:uppercase;">
+                                    <i class="fas fa-save"></i> Save
+                                </button>
+                                <button onclick="closePanel()"
+                                    style="background:none; border:none; color:var(--primary); font-size:1.5rem; cursor:pointer; line-height:1;">&times;</button>
+                            </div>
+                        </div>
+
+                        <!-- Main Stream Section -->
+                        <div style="flex-shrink:0; margin-bottom:15px;">
+                            <div
+                                style="font-family:var(--font-head); font-size:0.8rem; color:var(--primary); margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+                                <i class="fas fa-broadcast-tower"></i> MAIN STREAM
+                            </div>
+                            <div
+                                style="background:rgba(0,243,255,0.05); border:1px solid rgba(0,243,255,0.25); border-radius:8px; padding:15px;">
+                                <div style="margin-bottom:8px;">
+                                    <div style="font-size:0.7rem; color:#888; margin-bottom:5px;">MID CAMERA</div>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <input type="text" id="mainMidLink" data-cam-name="main_mid"
+                                            value="rtsp://example.com/main_mid" readonly
+                                            style="flex:1; background:var(--bg-input); border:1px solid var(--border); color:var(--text); padding:6px 8px; font-size:0.75rem; border-radius:4px;">
+                                        <button onclick="copyLink('mainMidLink')" class="copy-btn" title="Copy Link">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div style="margin-bottom:8px;">
+                                    <div style="font-size:0.7rem; color:#888; margin-bottom:5px;">RIGHT CAMERA</div>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <input type="text" id="mainRightLink" data-cam-name="main_right"
+                                            value="rtsp://example.com/main_right" readonly
+                                            style="flex:1; background:var(--bg-input); border:1px solid var(--border); color:var(--text); padding:6px 8px; font-size:0.75rem; border-radius:4px;">
+                                        <button onclick="copyLink('mainRightLink')" class="copy-btn" title="Copy Link">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.7rem; color:#888; margin-bottom:5px;">LEFT CAMERA</div>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <input type="text" id="mainLeftLink" data-cam-name="main_left"
+                                            value="rtsp://example.com/main_left" readonly
+                                            style="flex:1; background:var(--bg-input); border:1px solid var(--border); color:var(--text); padding:6px 8px; font-size:0.75rem; border-radius:4px;">
+                                        <button onclick="copyLink('mainLeftLink')" class="copy-btn" title="Copy Link">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Auxiliary Stream Section -->
+                        <div style="flex-shrink:0;">
+                            <div
+                                style="font-family:var(--font-head); font-size:0.8rem; color:var(--primary); margin-bottom:10px; display:flex; align-items:center; gap:8px;">
+                                <i class="fas fa-satellite-dish"></i> AUXILIARY STREAM
+                            </div>
+                            <div
+                                style="background:rgba(255,45,117,0.05); border:1px solid rgba(255,45,117,0.25); border-radius:8px; padding:15px;">
+                                <div style="margin-bottom:8px;">
+                                    <div style="font-size:0.7rem; color:#888; margin-bottom:5px;">MID CAMERA</div>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <input type="text" id="auxMidLink" data-cam-name="aux_mid"
+                                            value="rtsp://example.com/aux_mid" readonly
+                                            style="flex:1; background:var(--bg-input); border:1px solid var(--border); color:var(--text); padding:6px 8px; font-size:0.75rem; border-radius:4px;">
+                                        <button onclick="copyLink('auxMidLink')" class="copy-btn" title="Copy Link">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div style="margin-bottom:8px;">
+                                    <div style="font-size:0.7rem; color:#888; margin-bottom:5px;">RIGHT CAMERA</div>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <input type="text" id="auxRightLink" data-cam-name="aux_right"
+                                            value="rtsp://example.com/aux_right" readonly
+                                            style="flex:1; background:var(--bg-input); border:1px solid var(--border); color:var(--text); padding:6px 8px; font-size:0.75rem; border-radius:4px;">
+                                        <button onclick="copyLink('auxRightLink')" class="copy-btn" title="Copy Link">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size:0.7rem; color:#888; margin-bottom:5px;">LEFT CAMERA</div>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <input type="text" id="auxLeftLink" data-cam-name="aux_left"
+                                            value="rtsp://example.com/aux_left" readonly
+                                            style="flex:1; background:var(--bg-input); border:1px solid var(--border); color:var(--text); padding:6px 8px; font-size:0.75rem; border-radius:4px;">
+                                        <button onclick="copyLink('auxLeftLink')" class="copy-btn" title="Copy Link">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ANALYTICS MODAL -->
+    <div class="tech-modal-overlay" id="timesDashboardCard">
+        <div class="tech-modal">
+            <div
+                style="display:flex; justify-content:space-between; margin-bottom:30px; border-bottom:1px solid #333; padding-bottom:15px;">
+                <h2 style="font-family:var(--font-head); color:white; font-size:1.1rem;">DATA ANALYTICS MODULE</h2>
+                <button id="closeTimesDashboard"
+                    style="background:none; border:none; color:var(--primary); font-size:2rem; cursor:pointer;">&times;</button>
+            </div>
+
+            <div
+                style="background:rgba(0,0,0,0.5); padding:20px; display:flex; gap:20px; margin-bottom:20px; border:1px solid #333;">
+                <select id="dashLocation" class="tech-input" style="flex:1;">
+                    <option value="">SELECT VENUE</option>
+                    {% for id, name in dropdown_data.locations %}
+                    <option value="{{ id }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="date" id="dashDate" class="tech-input" style="flex:1;">
+                <button type="button" id="fetchBtn" class="cyber-btn"
+                    style="width:auto; padding:0 30px;">RETRIEVE</button>
+            </div>
+
+            <div style="min-height:300px;">
+                <h3 id="dashboardLocation"
+                    style="color:var(--primary); text-transform:uppercase; text-align:center; margin-bottom:15px;"></h3>
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead style="background:rgba(0, 243, 255, 0.1); color:var(--primary);">
+                        <tr>
+                            <th style="padding:15px; text-align:left;">BATCH ID</th>
+                            <th style="padding:15px; text-align:left;">CLASS</th>
+                            <th style="padding:15px; text-align:left;">START</th>
+                            <th style="padding:15px; text-align:left;">END</th>
+                            <th style="padding:15px; text-align:left;">COUNT</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody" style="color:#ddd;"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div class="tech-modal-overlay" id="confirmationModal">
+        <div class="tech-modal">
+            <div
+                style="display:flex; justify-content:space-between; margin-bottom:30px; border-bottom:1px solid #333; padding-bottom:15px;">
+                <h2 style="font-family:var(--font-head); color:white; font-size:1.1rem;">REVIEW CONFIGURATIONS</h2>
+                <button onclick="cancelStart()"
+                    style="background:none; border:none; color:var(--primary); font-size:2rem; cursor:pointer;">&times;</button>
+            </div>
+
+            <div style="max-height:450px; overflow-y:auto; margin-bottom:20px;">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead style="background:rgba(0, 243, 255, 0.1); color:var(--primary);">
+                        <tr>
+                            <th style="padding:12px; text-align:left;">UNIT</th>
+                            <th style="padding:12px; text-align:left;">VENUE</th>
+                            <th style="padding:12px; text-align:left;">BATCHES</th>
+                            <th style="padding:12px; text-align:left;">DATE</th>
+                            <th style="padding:12px; text-align:left;">WINDOW</th>
+                        </tr>
+                    </thead>
+                    <tbody id="confirmationTableBody" style="color:#ddd;"></tbody>
+                </table>
+            </div>
+
+            <div style="display:flex; gap:15px; justify-content:flex-end;">
+                <button type="button" class="cyber-btn cyber-btn-secondary" style="width:auto; padding:12px 30px;"
+                    onclick="cancelStart()">MODIFY</button>
+                <button type="button" class="cyber-btn" style="width:auto; padding:12px 40px;"
+                    onclick="confirmStart()">INITIATE STREAMS</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden toggles for state management -->
+    <div style="display:none;">
+        <input type="checkbox" id="timestampToggle" onchange="toggleTimestampMode()">
+        <input type="checkbox" id="mumbaiToggle" onchange="toggleMumbaiMode()">
+    </div>
+
+    <!-- FLOATING PANEL — 5 pill FABs, stacked column, bottom-right -->
+    <div class="floating-panel">
+
+        <!-- MUMBAI MODE FAB -->
+        <button class="floating-action-btn" id="mumbaiBtn" title="Toggle Mumbai Mode"
+            style="background:linear-gradient(135deg,rgba(255,107,107,0.15),rgba(255,107,107,0.05)); border-color:#ff6b6b; color:#ff6b6b; box-shadow:0 4px 20px rgba(255,107,107,0.2);"
+            onclick="toggleMumbaiFromFab()">
+            <i class="fas fa-map-marker-alt"></i>
+            <span>MUMBAI MODE</span>
+        </button>
+
+        <!-- OCR TIMESTAMP FAB -->
+        <button class="floating-action-btn" id="ocrBtn" title="Toggle OCR Timestamp" onclick="toggleOcrFromFab()">
+            <i class="fas fa-clock"></i>
+            <span>OCR TIMESTAMP</span>
+        </button>
+
+        <!-- INITIATE ALL FAB -->
+        <button class="floating-action-btn floating-initiate-btn" id="fab" title="Initiate All Streams"
+            onclick="initiateAllFromFab()">
+            <i class="fas fa-power-off"></i>
+            <span>INITIATE ALL</span>
+        </button>
+
+        <!-- ANALYTICS FAB -->
+        <button class="floating-action-btn floating-analytics-btn" id="floatingAnalyticsBtn" title="Open Analytics"
+            onclick="openAnalyticsFromFab()">
+            <i class="fas fa-chart-pie"></i>
+            <span>ANALYTICS</span>
+        </button>
+
+        <!-- CAM'S LINKS FAB -->
+        <button class="floating-action-btn floating-cams-btn" id="camsLinksBtn" title="Open Camera Links"
+            onclick="openCamsLinksModal()">
+            <i class="fas fa-video"></i>
+            <span>CAM'S LINKS</span>
+        </button>
+
+    </div>
+
+    <!-- TOAST -->
+    <div class="hologram-toast" id="toast">
+        <i class="fas fa-check-circle"></i> <span id="toastMsg">SYSTEM READY</span>
+    </div>
+
+    <!-- Add CSS for toggle switch -->
+    <style>
+        /* Global font size increase +2px */
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-size: 15px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Red slider for Mumbai Mode */
+        input:checked+.slider-red {
+            background-color: #ff6b6b;
+            box-shadow: 0 0 10px #ff6b6b;
+        }
+
+        /* ─── Floating Panel Styles ─── */
+        .floating-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 210px;
+        }
+
+        .floating-action-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 18px;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.15), rgba(0, 243, 255, 0.05));
+            border: 2px solid var(--primary);
+            border-radius: 50px;
+            color: var(--primary);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.05s ease;
+            box-shadow: 0 4px 20px rgba(0, 243, 255, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .floating-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 30px rgba(0, 243, 255, 0.4);
+        }
+
+        .floating-initiate-btn {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 255, 136, 0.05));
+            border-color: var(--success);
+            color: var(--success);
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .floating-initiate-btn:hover {
+            box-shadow: 0 6px 30px rgba(0, 255, 136, 0.4);
+        }
+
+        .floating-analytics-btn {
+            background: linear-gradient(135deg, rgba(167, 139, 250, 0.15), rgba(167, 139, 250, 0.05));
+            border-color: #a78bfa;
+            color: #a78bfa;
+            box-shadow: 0 4px 20px rgba(167, 139, 250, 0.2);
+        }
+
+        .floating-analytics-btn:hover {
+            box-shadow: 0 6px 30px rgba(167, 139, 250, 0.4);
+        }
+
+        .floating-cams-btn {
+            background: linear-gradient(135deg, rgba(255, 170, 0, 0.15), rgba(255, 170, 0, 0.05));
+            border-color: var(--warning);
+            color: var(--warning);
+            box-shadow: 0 4px 20px rgba(255, 170, 0, 0.2);
+        }
+
+        .floating-cams-btn:hover {
+            box-shadow: 0 6px 30px rgba(255, 170, 0, 0.4);
+        }
+
+        /* Copy button styles */
+        .copy-btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 6px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            transition: all 0.05s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+        }
+
+        .copy-btn:hover {
+            background: var(--success);
+            transform: scale(1.05);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Alter and Save button styles */
+        .alter-btn {
+            background: linear-gradient(135deg, rgba(255, 170, 0, 0.15), rgba(255, 170, 0, 0.05));
+            border: 2px solid var(--warning);
+            color: var(--warning);
+            border-radius: 50px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.05s ease;
+            box-shadow: 0 4px 20px rgba(255, 170, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .alter-btn:hover {
+            background: linear-gradient(135deg, rgba(255, 170, 0, 0.25), rgba(255, 170, 0, 0.15));
+            box-shadow: 0 6px 30px rgba(255, 170, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15), rgba(0, 255, 136, 0.05));
+            border: 2px solid var(--success);
+            color: var(--success);
+            border-radius: 50px;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 0.65rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.05s ease;
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .save-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.25), rgba(0, 255, 136, 0.15));
+            box-shadow: 0 6px 30px rgba(0, 255, 136, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Edit mode styles */
+        .cam-input-editable {
+            background: var(--bg-input) !important;
+            border: 1px solid var(--warning) !important;
+            color: var(--text) !important;
+            padding: 6px 8px !important;
+            font-size: 0.75rem !important;
+            border-radius: 4px !important;
+        }
+
+        .cam-input-editable:focus {
+            outline: 2px solid var(--warning);
+            outline-offset: 2px;
+        }
+
+        /* ─── Content Grid: 3 cols → 4 when panel open ─── */
+        #contentGrid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            align-items: start;
+            transition: grid-template-columns 0.2s ease, gap 0.2s ease;
+        }
+
+        #contentGrid.panel-open {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        /* Each card scrolls independently */
+        .card-scroll,
+        #sidePanel {
+            max-height: calc(100vh - 160px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: #333 transparent;
+        }
+
+        .card-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .card-scroll::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        /* Compact card content when 4 cols are active */
+        #contentGrid.panel-open .tech-card-inner {
+            padding: 12px;
+        }
+
+        #contentGrid.panel-open .card-head {
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+        }
+
+        #contentGrid.panel-open .control-group {
+            margin-bottom: 8px;
+        }
+
+        #contentGrid.panel-open .control-label {
+            font-size: 0.6rem;
+            margin-bottom: 4px;
+        }
+
+        #contentGrid.panel-open .tech-input {
+            padding: 7px 9px;
+            font-size: 0.78rem;
+        }
+
+        #contentGrid.panel-open .split-row {
+            gap: 6px;
+            grid-template-columns: 1fr;
+        }
+
+        #contentGrid.panel-open input[type="datetime-local"],
+        #contentGrid.panel-open input[type="date"] {
+            min-width: 0;
+            width: 100%;
+            font-size: 0.7rem;
+            padding: 5px 7px;
+        }
+
+        #contentGrid.panel-open .cyber-btn {
+            padding: 10px 12px;
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+        }
+
+        #contentGrid.panel-open .ch-title {
+            font-size: 0.7rem;
+        }
+
+        /* Hamburger button hidden state */
+        #hamburgerBtn.hidden {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+        }
+
+        /* Sidebar should be above hamburger button */
+        #sidebar {
+            z-index: 1000;
+        }
+
+        #hamburgerBtn {
+            z-index: 999;
+        }
+
+        #sidebar.open+#hamburgerBtn,
+        #sidebar.open~#hamburgerBtn {
+            display: none !important;
+        }
+
+        /* Theme Toggle Button - Highlight opposite mode */
+        /* In Light Mode: Highlight Dark Mode option */
+        body.light-theme .theme-toggle-btn {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            border: 2px solid #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        body.light-theme .theme-toggle-btn:hover {
+            background: linear-gradient(135deg, #252542 0%, #1e2a4a 100%);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        body.light-theme .theme-toggle-btn i {
+            color: #ffc107;
+        }
+
+        /* Theme Toggle Button - Same pattern as Delete F button */
+        /* In Dark Mode: Light Mode button with BLUE glow */
+        body:not(.light-theme) .theme-toggle-btn,
+        body:not(.light-theme) #themeToggleBtn {
+            background: linear-gradient(135deg, #2a2a3e 0%, #1a1a2e 100%);
+            color: #73c2fb;
+            border: 2px solid #73c2fb;
+            text-shadow: 0 0 10px rgba(115, 194, 251, 0.5);
+            animation: blueGlow 2s ease-in-out infinite;
+        }
+
+        body:not(.light-theme) .theme-toggle-btn:hover,
+        body:not(.light-theme) #themeToggleBtn:hover {
+            background: rgba(115, 194, 251, 0.15);
+            box-shadow: 0 0 20px rgba(115, 194, 251, 0.4);
+            text-shadow: 0 0 15px rgba(115, 194, 251, 0.8);
+            transform: translateY(-2px);
+        }
+
+        @keyframes blueGlow {
+
+            0%,
+            100% {
+                text-shadow: 0 0 10px rgba(115, 194, 251, 0.5);
+                box-shadow: inset 0 0 10px rgba(115, 194, 251, 0.2);
+            }
+
+            50% {
+                text-shadow: 0 0 20px rgba(115, 194, 251, 0.8), 0 0 30px rgba(115, 194, 251, 0.4);
+                box-shadow: inset 0 0 15px rgba(115, 194, 251, 0.3);
+            }
+        }
+
+        /* In Light Mode: Dark Mode button with LIGHT BLACK glow */
+        body.light-theme .theme-toggle-btn,
+        body.light-theme #themeToggleBtn {
+            background: linear-gradient(135deg, #e8f4fc 0%, #ffffff 100%);
+            color: #73c2fb;
+            border: 2px solid #333;
+            text-shadow: 0 0 10px rgba(51, 51, 51, 0.5);
+            animation: darkGlow 2s ease-in-out infinite;
+        }
+
+        body.light-theme .theme-toggle-btn:hover,
+        body.light-theme #themeToggleBtn:hover {
+            background: rgba(51, 51, 51, 0.1);
+            box-shadow: 0 0 20px rgba(51, 51, 51, 0.4);
+            text-shadow: 0 0 15px rgba(51, 51, 51, 0.8);
+            transform: translateY(-2px);
+        }
+
+        @keyframes darkGlow {
+
+            0%,
+            100% {
+                text-shadow: 0 0 10px rgba(51, 51, 51, 0.5);
+                box-shadow: inset 0 0 10px rgba(51, 51, 51, 0.2);
+            }
+
+            50% {
+                text-shadow: 0 0 20px rgba(51, 51, 51, 0.8), 0 0 30px rgba(51, 51, 51, 0.4);
+                box-shadow: inset 0 0 15px rgba(51, 51, 51, 0.3);
+            }
+        }
+
+        /* Red glow effect for Delete F button */
+        #outputFNavBtn {
+            color: #ff6b6b !important;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+            animation: redGlow 2s ease-in-out infinite;
+        }
+
+        #outputFNavBtn:hover {
+            background: rgba(255, 107, 107, 0.1) !important;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+            text-shadow: 0 0 15px rgba(255, 107, 107, 0.8);
+        }
+
+        @keyframes redGlow {
+
+            0%,
+            100% {
+                text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+                box-shadow: inset 0 0 10px rgba(255, 107, 107, 0.1);
+            }
+
+            50% {
+                text-shadow: 0 0 20px rgba(255, 107, 107, 0.8), 0 0 30px rgba(255, 107, 107, 0.4);
+                box-shadow: inset 0 0 15px rgba(255, 107, 107, 0.2);
+            }
+        }
+
+        /* Light Theme */
+        body.light-theme {
+            --bg-dark: #f1f5f9;  /* Soft Slate background */
+            --bg-card: #ffffff;
+            --bg-input: #e2e8f0;
+            --border: #cbd5e1;
+            --text: #1e293b;
+            --text-dim: #64748b;
+            --primary: #73c2fb;  /* Maya Blue */
+            --accent: #0197f6;
+        }
+
+        body.light-theme .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(115, 194, 251, 0.15);
+        }
+
+        body.light-theme .sidebar {
+            background: linear-gradient(180deg, #f5fbff 0%, #e8f4fc 100%);
+            border-right: 1px solid var(--border);
+        }
+
+        body.light-theme .nav-btn {
+            color: var(--text);
+        }
+
+        body.light-theme .nav-btn:hover {
+            background: rgba(115, 194, 251, 0.15);
+            color: var(--primary);
+        }
+
+        body.light-theme .nav-btn.active {
+            color: var(--primary);
+            border-left: 3px solid var(--primary);
+            background: rgba(115, 194, 251, 0.1);
+        }
+
+        body.light-theme .ch-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        body.light-theme .ch-title {
+            color: var(--text);
+        }
+
+        body.light-theme .side-panel {
+            background: var(--bg-card);
+            border-left: 1px solid var(--border);
+        }
+
+        body.light-theme .panel-title {
+            color: var(--text);
+        }
+
+        body.light-theme .floating-buttons-container {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid var(--border);
+        }
+
+        body.light-theme .fab-btn {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        body.light-theme .hamburger-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        body.light-theme .toast {
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        body.light-theme table th {
+            background: var(--bg-input);
+            color: var(--text);
+        }
+
+        body.light-theme table td {
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+    </style>
+
+    <!-- Form Persistence -->
+    <script src="{{ url_for('static', filename='js/form-persistence.js') }}"></script>
+
+    <!-- JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+
+        // ── Timestamp Toggle Functions ──
+        async function loadTimestampConfig() {
+            try {
+                const response = await fetch('/api/get_timestamp_config');
+                const data = await response.json();
+
+                if (data.success) {
+                    const useOcr = data.config.use_ocr_timestamp;
+                    document.getElementById('timestampToggle').checked = useOcr;
+                    updateToggleStatus(useOcr);
+                }
+            } catch (error) {
+                console.error('Error loading timestamp config:', error);
+            }
+        }
+
+        function updateToggleStatus(useOcr) {
+            const statusEl = document.getElementById('toggleStatus');
+            if (statusEl) {
+                if (useOcr) {
+                    statusEl.textContent = 'ON - Using OCR timestamps';
+                    statusEl.style.color = 'var(--primary)';
+                } else {
+                    statusEl.textContent = 'OFF - Using calculated timestamps';
+                    statusEl.style.color = '#888';
+                }
+            }
+            // Also update panel status
+            updateToggleStatusPanel(useOcr);
+            // Sync panel toggle
+            document.getElementById('timestampTogglePanel').checked = useOcr;
+        }
+
+        async function toggleTimestampMode() {
+            // Get value from whichever toggle was clicked
+            const panelToggle = document.getElementById('timestampTogglePanel');
+            const hiddenToggle = document.getElementById('timestampToggle');
+            const useOcr = panelToggle.checked !== hiddenToggle.checked ? panelToggle.checked : hiddenToggle.checked;
+
+            // Sync both toggles
+            panelToggle.checked = useOcr;
+            hiddenToggle.checked = useOcr;
+
+            // Get start time from Channel 1 (will be used in calculated mode)
+            const startTimeInput = document.getElementById('begin1');
+            let startTime = '10:00:00'; // Default
+
+            if (startTimeInput && startTimeInput.value) {
+                // Extract time from datetime-local format (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS)
+                const dateTimeValue = startTimeInput.value;
+                if (dateTimeValue) {
+                    const timePart = dateTimeValue.split('T')[1];
+                    if (timePart) {
+                        // Add seconds if not present (datetime-local doesn't include seconds by default)
+                        startTime = timePart.includes(':') ?
+                            (timePart.split(':').length === 2 ? timePart + ':00' : timePart) :
+                            '10:00:00';
+                    }
+                }
+            }
+
+            try {
+                const response = await fetch('/api/set_timestamp_config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        use_ocr_timestamp: useOcr,
+                        video_start_time: startTime
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    updateToggleStatus(useOcr);
+                    showToast(`Timestamp mode: ${useOcr ? 'OCR' : 'Calculated'}`, true);
+                } else {
+                    showToast(data.message || 'Failed to save configuration', false);
+                    // Revert toggle on error
+                    document.getElementById('timestampToggle').checked = !useOcr;
+                }
+            } catch (error) {
+                console.error('Error saving timestamp config:', error);
+                showToast('Failed to save timestamp configuration', false);
+                // Revert toggle on error
+                document.getElementById('timestampToggle').checked = !useOcr;
+            }
+        }
+
+        // ── Mumbai Mode Toggle Functions ──
+        async function loadMumbaiConfig() {
+            try {
+                const response = await fetch('/api/get_region_config');
+                const data = await response.json();
+
+                if (data.success) {
+                    const mumbaiMode = data.config.mumbai_mode;
+                    document.getElementById('mumbaiToggle').checked = mumbaiMode;
+                    updateMumbaiStatus(mumbaiMode);
+                }
+            } catch (error) {
+                console.error('Error loading Mumbai config:', error);
+            }
+        }
+
+        function updateMumbaiStatus(mumbaiMode) {
+            const statusEl = document.getElementById('mumbaiStatus');
+            if (statusEl) {
+                if (mumbaiMode) {
+                    statusEl.textContent = 'ON - Maharashtra';
+                    statusEl.style.color = '#ff6b6b';
+                } else {
+                    statusEl.textContent = 'OFF - Gujarat';
+                    statusEl.style.color = '#888';
+                }
+            }
+            // Also update panel status
+            updateMumbaiStatusPanel(mumbaiMode);
+            // Sync panel toggle
+            document.getElementById('mumbaiTogglePanel').checked = mumbaiMode;
+        }
+
+        async function toggleMumbaiMode() {
+            // Get value from whichever toggle was clicked
+            const panelToggle = document.getElementById('mumbaiTogglePanel');
+            const hiddenToggle = document.getElementById('mumbaiToggle');
+            const mumbaiMode = panelToggle.checked !== hiddenToggle.checked ? panelToggle.checked : hiddenToggle.checked;
+
+            // Sync both toggles
+            panelToggle.checked = mumbaiMode;
+            hiddenToggle.checked = mumbaiMode;
+
+            try {
+                const response = await fetch('/api/set_region_config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        mumbai_mode: mumbaiMode
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    updateMumbaiStatus(mumbaiMode);
+                    const region = mumbaiMode ? 'Maharashtra' : 'Gujarat';
+                    showToast(`Region switched to ${region}. Reloading...`, true);
+
+                    // Reload page after 1.5 seconds to apply new config
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showToast(data.message || 'Failed to switch region', false);
+                    // Revert toggle on error
+                    document.getElementById('mumbaiToggle').checked = !mumbaiMode;
+                }
+            } catch (error) {
+                console.error('Error switching region:', error);
+                showToast('Failed to switch region', false);
+                // Revert toggle on error
+                document.getElementById('mumbaiToggle').checked = !mumbaiMode;
+            }
+        }
+
+        // Load configs on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            loadTimestampConfig();
+            loadMumbaiConfig();
+        });
+
+        // ── Sidebar Toggle ──
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const btn = document.getElementById('hamburgerBtn');
+
+            const isOpening = !sidebar.classList.contains('open');
+
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+
+            // Hide button when sidebar opens, show when closes
+            if (isOpening) {
+                btn.classList.add('hidden');
+            } else {
+                btn.classList.remove('hidden');
+            }
+
+            console.log('Sidebar:', isOpening ? 'OPENED' : 'CLOSED', 'Button hidden:', isOpening);
+        }
+
+        // ── Click Outside to Close Sidebar ──
+        document.addEventListener('click', function (e) {
+            const sidebar = document.getElementById('sidebar');
+            const btn = document.getElementById('hamburgerBtn');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            // If sidebar is open and click is outside sidebar and not on hamburger button
+            if (sidebar.classList.contains('open')) {
+                if (!sidebar.contains(e.target) && !btn.contains(e.target)) {
+                    toggleSidebar();
+                }
+            }
+        });
+        // ── Defaults ──
+        const today = new Date().toISOString().split('T')[0];
+        const now = new Date();
+        const offset = new Date().getTimezoneOffset() * 60000;
+        const startTime = new Date(now.getTime() - offset).toISOString().slice(0, 19);
+        const endTime = new Date(now.getTime() + 3600000 - offset).toISOString().slice(0, 19);
+
+        for (let i = 1; i <= 3; i++) {
+            const dateEl = document.getElementById('date' + i);
+            if (dateEl) {
+                dateEl.value = today;
+                document.getElementById('begin' + i).value = startTime;
+                document.getElementById('end' + i).value = endTime;
+            }
+        }
+
+        // ── Toast ──
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        function showToast(msg, success) {
+            if (success === undefined) success = true;
+            toastMsg.innerText = msg;
+            toast.style.borderColor = success ? 'var(--primary)' : 'var(--alert)';
+            toast.style.color = success ? 'var(--primary)' : 'var(--alert)';
+            toast.classList.add('show');
+            setTimeout(function () { toast.classList.remove('show'); }, 4000);
+        }
+
+        // ── Sync Time ──
+        function syncAllTime() {
+            var t1_begin = document.getElementById('begin1').value;
+            var t1_end = document.getElementById('end1').value;
+
+            if (!t1_begin || !t1_end) {
+                showToast("SET CHANNEL 1 TIME FIRST", false);
+                return;
+            }
+
+            for (var i = 2; i <= 3; i++) {
+                document.getElementById('begin' + i).value = t1_begin;
+                document.getElementById('end' + i).value = t1_end;
+            }
+
+            showToast("TIMESTAMPS SYNCED TO ALL CHANNELS");
+        }
+        // ── Clear All Form Data ──
+        function clearAllFormData() {
+            if (confirm('⚠️ This will clear ALL saved form data across all pages.\n\nAre you sure you want to continue?')) {
+                // Clear sessionStorage using FormPersistence module
+                if (window.FormPersistence) {
+                    window.FormPersistence.clear();
+                }
+
+                // Clear all form fields on current page
+                document.querySelectorAll('input, select, textarea').forEach(function (field) {
+                    if (field.type === 'checkbox' || field.type === 'radio') {
+                        field.checked = false;
+                    } else if (field.tagName === 'SELECT' && field.multiple) {
+                        Array.from(field.options).forEach(function (opt) {
+                            opt.selected = false;
+                        });
+                    } else {
+                        field.value = '';
+                    }
+                });
+
+                showToast("FORM DATA CLEARED", true);
+            }
+        }
+
+        // ── Get Stream Config ──
+        function getStreamConfig(i) {
+            var rtsp = document.getElementById('rtsp' + i);
+            if (!rtsp || !rtsp.value.trim()) return null;
+
+            // Get selected batches from checkboxes
+            var batchCheckboxes = document.querySelectorAll('input[name="batch' + i + '"]:checked');
+            var selectedBatches = Array.from(batchCheckboxes).map(function (cb) { return cb.value; });
+
+            var venueSelect = document.getElementById('venue' + i);
+            var venueId = venueSelect ? venueSelect.value : '';
+            var venueName = venueSelect && venueSelect.selectedIndex > 0 ? venueSelect.options[venueSelect.selectedIndex].text : '';
+
+            return {
+                id: i,
+                base_rtsp_url: rtsp.value.trim(),
+                begin_time: document.getElementById('begin' + i).value,
+                end_time: document.getElementById('end' + i).value,
+                venue: venueId,
+                venue_name: venueName,
+                date: document.getElementById('date' + i).value,
+                batch_no: selectedBatches,
+                gpu_id: i - 1,  // Auto-assign GPU based on channel number
+                display: document.getElementById('display' + i).checked
+            };
+        }
+
+        // ── Start Single Camera ──
+        function startCamera(n) {
+            var s = getStreamConfig(n);
+            if (!s) { showToast('ENTER RTSP URL FOR CHANNEL 0' + n, false); return; }
+            openConfirmation([s]);
+        }
+
+        // ── Start All (FAB) ──
+        var pendingStreams = [];
+        var fab = document.getElementById('fab');
+        fab.onclick = function () {
+            var streams = [];
+            for (var i = 1; i <= 3; i++) {
+                var s = getStreamConfig(i);
+                if (s) streams.push(s);
+            }
+
+            if (!streams.length) {
+                showToast("NO TARGETS LOCKED (CONFIGURE STREAMS)", false);
+                return;
+            }
+
+            openConfirmationPanel(streams);
+        };
+
+        // ── Confirmation Panel (4th column) ──
+        function openConfirmation(streams) {
+            openConfirmationPanel(streams);
+        }
+
+        function openConfirmationPanel(streams) {
+            pendingStreams = streams;
+            var tbody = document.getElementById('confirmationTableBodyPanel');
+            tbody.innerHTML = '';
+
+            streams.forEach(function (s) {
+                var venueEl = document.getElementById('venue' + s.id);
+                var venueName = venueEl ? venueEl.options[venueEl.selectedIndex].text : s.venue;
+                var tr = document.createElement('tr');
+                tr.style.borderBottom = '1px solid #333';
+                tr.innerHTML =
+                    '<td style="padding:6px 5px; color:white; font-weight:700;">CH0' + s.id + '</td>' +
+                    '<td style="padding:6px 5px;">' + venueName + '</td>' +
+                    '<td style="padding:6px 5px; font-size:0.7rem;">' + (s.batch_no.join(', ') || 'ALL') + '</td>' +
+                    '<td style="padding:6px 5px;">' + s.date + '</td>';
+                tbody.appendChild(tr);
+            });
+
+            openPanel('panelInitiate');
+        }
+
+        function cancelStart() {
+            closePanel();
+            pendingStreams = [];
+        }
+
+        function confirmStart() {
+            if (window.AIAssistant) window.AIAssistant.pulse();
+            closePanel();
+            showToast('INITIATING STREAM PROVISIONING...');
+
+            fetch('/start_streams_with_auto_queue', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    streams: pendingStreams,
+                    auto_queue: true  // Enable automatic background processing
+                })
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    var success = data.results.filter(function (r) { return r.success; }).length;
+                    if (success > 0) {
+                        showToast('TIMING STARTED: ' + success + ' STREAM(S) ACTIVE');
+
+                    } else {
+                        var failMsg = data.results.length > 0 ? data.results[0].message : 'Unknown error';
+                        showToast('FAILED: ' + failMsg, false);
+                    }
+                })
+                .catch(function (err) {
+                    console.error('Stream start error:', err);
+                    showToast('COMMUNICATION ERROR: ' + (err.message || 'Server unreachable'), false);
+                });
+
+            pendingStreams = [];
+        }
+
+        // ── Analytics Panel ──
+        document.getElementById("floatingAnalyticsBtn").onclick = function () {
+            openPanel('panelAnalytics');
+        };
+
+        document.getElementById("closeTimesDashboard").onclick = function () {
+            analyticsModal.classList.remove("active");
+        };
+
+        analyticsModal.addEventListener("click", function (e) {
+            if (e.target === analyticsModal) analyticsModal.classList.remove("active");
+        });
+
+        // Analytics fetch handler for panel
+        function fetchAnalyticsData(isFromModal = false) {
+            var dateId = isFromModal ? "dashDate" : "dashDatePanel";
+            var locId = isFromModal ? "dashLocation" : "dashLocationPanel";
+            var resultsId = isFromModal ? "resultsBody" : "resultsBodyPanel";
+
+            var d = document.getElementById(dateId).value;
+            var l = document.getElementById(locId).value;
+
+            console.log('Fetching analytics (' + (isFromModal ? 'Modal' : 'Panel') + ') - Date:', d, 'Location:', l);
+            if (!d || !l) {
+                if (!isFromModal) showToast("SELECT VENUE AND DATE", false);
+                return;
+            }
+
+            if (!isFromModal) showToast("FETCHING DATA...", true);
+
+            fetch('/fetch_sql_data/?date=' + d + '&location=' + encodeURIComponent(l))
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    var tbody = document.getElementById(resultsId);
+                    tbody.innerHTML = "";
+                    if (data.data && data.data.length > 0) {
+                        data.data.forEach(function (row) {
+                            tbody.innerHTML += '<tr style="border-bottom:1px solid #333;">' +
+                                '<td style="padding:6px 5px; color:white;">' + row.Batch_No + '</td>' +
+                                '<td style="padding:6px 5px;">' + row.Gender + '</td>' +
+                                '<td style="padding:6px 5px;">' + row.Start_Time + '</td>' +
+                                '<td style="padding:6px 5px;">' + row.End_Time + '</td>' +
+                                '<td style="padding:6px 5px; color:var(--primary); font-weight:bold;">' + row.Total_Count + '</td>' +
+                                '</tr>';
+                        });
+                        if (!isFromModal) showToast("DATA LOADED: " + data.data.length + " RECORDS", true);
+                    } else {
+                        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:3rem; color:#666;">No analytical data found</td></tr>';
+                        if (!isFromModal) showToast("NO DATA FOUND", false);
+                    }
+                })
+                .catch(function (err) {
+                    console.error('Fetch error:', err);
+                    if (!isFromModal) showToast("DATA RETRIEVAL FAILED", false);
+                });
+        }
+
+        // Auto-initialize Analytics when opening panel
+        function autoLoadTodayAnalytics() {
+            const dateInput = document.getElementById('dashDatePanel');
+            const locSelect = document.getElementById('dashLocationPanel');
+            if (!dateInput || !locSelect) return;
+
+            // Set today's date (YYYY-MM-DD)
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            dateInput.value = `${year}-${month}-${day}`;
+
+            // Try to select the first valid venue if none selected
+            if (!locSelect.value && locSelect.options.length > 1) {
+                locSelect.selectedIndex = 1;
+            }
+
+            // Small delay to ensure panel is visible/ready
+            setTimeout(() => {
+                fetchAnalyticsData(false);
+            }, 300);
+        }
+
+        document.getElementById("fetchBtnPanel").onclick = function () { fetchAnalyticsData(false); };
+        document.getElementById("fetchBtn").onclick = function () { fetchAnalyticsData(true); };
+
+        // ── Navigation ──
+        document.getElementById("ocrNavBtn").onclick = function () {
+            window.location.href = '/ocr';
+        };
+
+        document.getElementById("lapwiseNavBtn").onclick = function () {
+            window.location.href = '/lapwise_page';
+        };
+
+        document.getElementById("framecutfaceNavBtn").onclick = function () {
+            window.location.href = '/framecut_page';
+        };
+
+        document.getElementById("bibFramecutNavBtn").onclick = function () {
+            window.location.href = '/framecut_detection_page';
+        };
+
+        document.getElementById("manualTaggingNavBtn").onclick = function () {
+            window.location.href = '/manual_tagging';
+        };
+
+        document.getElementById("pdfReportNavBtn").onclick = function () {
+            window.location.href = "/pdf_report_page";
+            toggleSidebar();
+        };
+
+        document.getElementById("bibViewerNavBtn").onclick = function () {
+            window.location.href = '/bib_viewer';
+        };
+
+        document.getElementById("framecutViewerNavBtn").onclick = function () {
+            window.location.href = '/framecut_viewer';
+            toggleSidebar();
+        };
+
+        // ── Close modals on overlay click ──
+        document.getElementById("statisticsNavBtn").onclick = function () {
+            window.open('/statistics_page', '_blank');
+            toggleSidebar();
+        };
+
+        document.getElementById("outputFNavBtn").onclick = function () {
+            window.location.href = '/output_F';
+            toggleSidebar();
+        };
+
+        document.getElementById("confirmationModal").addEventListener("click", function (e) {
+            if (e.target === document.getElementById("confirmationModal")) cancelStart();
+        });
+
+        // ── Panel System (4th column beside channels) ──
+        window.PANELS = ['panelMumbai', 'panelOCR', 'panelAnalytics', 'panelInitiate', 'panelCamsLinks'];
+
+        function openPanel(panelId) {
+            var sidePanel = document.getElementById('sidePanel');
+            var contentGrid = document.getElementById('contentGrid');
+            var target = document.getElementById(panelId);
+
+            if (!target || !sidePanel || !contentGrid) return;
+
+            // Sync toggle states quickly
+            if (panelId === 'panelMumbai') {
+                var mToggle = document.getElementById('mumbaiToggle');
+                var mTogglePanel = document.getElementById('mumbaiTogglePanel');
+                if (mToggle && mTogglePanel) {
+                    mTogglePanel.checked = mToggle.checked;
+                    updateMumbaiStatusPanel(mToggle.checked);
+                }
+            } else if (panelId === 'panelOCR') {
+                var tToggle = document.getElementById('timestampToggle');
+                var tTogglePanel = document.getElementById('timestampTogglePanel');
+                if (tToggle && tTogglePanel) {
+                    tTogglePanel.checked = tToggle.checked;
+                    updateToggleStatusPanel(tToggle.checked);
+                }
+            }
+
+            // Batch DOM operations for speed
+            requestAnimationFrame(function () {
+                // Hide all panels at once
+                var allPanels = ['panelMumbai', 'panelOCR', 'panelAnalytics', 'panelInitiate', 'panelCamsLinks'];
+                for (var i = 0; i < allPanels.length; i++) {
+                    var el = document.getElementById(allPanels[i]);
+                    if (el) el.style.display = 'none';
+                }
+
+                // Show target panel
+                var flexPanels = ['panelAnalytics', 'panelInitiate', 'panelCamsLinks'];
+                target.style.display = flexPanels.indexOf(panelId) !== -1 ? 'flex' : 'block';
+
+                // Show side panel and add class
+                sidePanel.style.display = 'flex';
+                contentGrid.classList.add('panel-open');
+
+                // Trigger auto-load for analytics
+                if (panelId === 'panelAnalytics') {
+                    autoLoadTodayAnalytics();
+                }
+            });
+        }
+
+        function closePanel() {
+            // Hide side panel and collapse grid to 3 columns
+            var sidePanel = document.getElementById('sidePanel');
+            var contentGrid = document.getElementById('contentGrid');
+            if (sidePanel) sidePanel.style.display = 'none';
+            if (contentGrid) contentGrid.classList.remove('panel-open');
+
+            // Hide all panels
+            var panels = window.PANELS || [];
+            panels.forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+        }
+
+        // ── Floating Button Functions ──
+        function toggleMumbaiFromFab() {
+            openPanel('panelMumbai');
+        }
+
+        function toggleOcrFromFab() {
+            openPanel('panelOCR');
+        }
+
+        function initiateAllFromFab() {
+            var streams = [];
+            for (var i = 1; i <= 3; i++) {
+                var s = getStreamConfig(i);
+                if (s) streams.push(s);
+            }
+
+            if (!streams.length) {
+                showToast("NO TARGETS LOCKED (CONFIGURE STREAMS)", false);
+                return;
+            }
+
+            openConfirmationPanel(streams);
+        }
+
+        function openAnalyticsFromFab() {
+            openPanel('panelAnalytics');
+        }
+
+        function openCamsLinksModal() {
+            openPanel('panelCamsLinks');
+        }
+
+        var camsLinksEditMode = false;
+
+        function toggleEditCamsLinks() {
+            console.log('[DEBUG] toggleEditCamsLinks called');
+            camsLinksEditMode = !camsLinksEditMode;
+            console.log('[DEBUG] camsLinksEditMode =', camsLinksEditMode);
+
+            const btnEdit = document.getElementById('btnEditCams');
+            const btnSave = document.getElementById('btnSaveCams');
+
+            console.log('[DEBUG] btnEdit found:', !!btnEdit);
+            console.log('[DEBUG] btnSave found:', !!btnSave);
+
+            // Find all camera link inputs
+            const inputs = document.querySelectorAll('#panelCamsLinks input[type="text"]');
+            console.log('[DEBUG] Found', inputs.length, 'inputs');
+
+            if (camsLinksEditMode) {
+                // Enter edit mode
+                console.log('[DEBUG] Entering edit mode');
+                btnEdit.style.display = 'none';
+                btnSave.style.display = 'flex';
+                inputs.forEach(input => {
+                    input.removeAttribute('readonly');
+                    input.style.border = '1px solid #ffc107';
+                    input.style.boxShadow = '0 0 8px rgba(255, 193, 7, 0.3)';
+                });
+            } else {
+                // Exit edit mode without saving
+                console.log('[DEBUG] Exiting edit mode');
+                btnEdit.style.display = 'flex';
+                btnSave.style.display = 'none';
+                inputs.forEach(input => {
+                    input.setAttribute('readonly', 'readonly');
+                    input.style.border = '1px solid var(--border)';
+                    input.style.boxShadow = 'none';
+                });
+            }
+        }
+
+        function saveCamsLinks() {
+            // Collect all camera link values
+            const camsData = {};
+            const inputs = document.querySelectorAll('#panelCamsLinks input[type="text"]');
+
+            inputs.forEach(input => {
+                const camName = input.getAttribute('data-cam-name');
+                if (camName) {
+                    camsData[camName] = input.value.trim();
+                }
+            });
+
+            // Send to backend
+            fetch('/api/save_cams_links', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(camsData)
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Camera links saved successfully!');
+                        // Exit edit mode
+                        toggleEditCamsLinks();
+                    } else {
+                        alert('Error saving camera links: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(err => {
+                    console.error('Save error:', err);
+                    alert('Failed to save camera links');
+                });
+        }
+        function loadCamsLinks() {
+            console.log('[DEBUG] Loading camera links...');
+            fetch('/api/load_cams_links')
+                .then(res => res.json())
+                .then(result => {
+                    if (result.success && result.data) {
+                        const links = result.data;
+                        const inputs = document.querySelectorAll('#panelCamsLinks input[type="text"]');
+                        inputs.forEach(input => {
+                            const camName = input.getAttribute('data-cam-name');
+                            if (camName && links[camName]) {
+                                input.value = links[camName];
+                            }
+                        });
+                        console.log('[INFO] Camera links loaded successfully');
+                    }
+                })
+                .catch(err => {
+                    console.error('Load error:', err);
+                });
+        }
+        // ── Panel Status Update Functions ──
+        function updateMumbaiStatusPanel(mumbaiMode) {
+            const statusEl = document.getElementById('mumbaiStatusPanel');
+            if (mumbaiMode) {
+                statusEl.textContent = 'ON - Maharashtra';
+                statusEl.style.color = '#ff6b6b';
+            } else {
+                statusEl.textContent = 'OFF - Gujarat';
+                statusEl.style.color = '#888';
+            }
+        }
+
+        function updateToggleStatusPanel(useOcr) {
+            const statusEl = document.getElementById('toggleStatusPanel');
+            if (useOcr) {
+                statusEl.textContent = 'ON - Using OCR timestamps';
+                statusEl.style.color = 'var(--primary)';
+            } else {
+                statusEl.textContent = 'OFF - Using calculated timestamps';
+                statusEl.style.color = '#888';
+            }
+        }
+
+        // ── Copy Link Function ──
+        function copyLink(inputId) {
+            const input = document.getElementById(inputId);
+            if (input) {
+                input.select();
+                input.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    showToast('Link copied to clipboard!', true);
+                } catch (err) {
+                    showToast('Failed to copy link', false);
+                }
+            }
+        }
+
+        // ── Load configurations on page load ──
+        window.addEventListener('DOMContentLoaded', function () {
+            loadTimestampConfig();
+            loadMumbaiConfig();
+            loadCamsLinks();
+            // Theme is loaded by theme.js automatically
+        });
+
+    </script>
+    <!-- Shared Theme JS -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+
+    <!-- 3D AI ASSISTANT LOGIC -->
+    <script>
+        class AIAssistantHUD {
+            constructor() {
+                this.container = document.getElementById('ai-assistant-container');
+                if (!this.container || window.innerWidth < 1200) return;
+
+                this.scene = new THREE.Scene();
+                this.camera = new THREE.PerspectiveCamera(45, this.container.clientWidth / this.container.clientHeight, 0.1, 1000);
+                this.camera.position.z = 5;
+
+                this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+                this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+                this.container.appendChild(this.renderer.domElement);
+
+                this.mouse = new THREE.Vector2();
+                this.targetRotation = new THREE.Vector2();
+                this.currentRotation = new THREE.Vector2();
+                this.pulseIntensity = 0;
+
+                this.createHead();
+                this.createRadar();
+                this.addEvents();
+                this.animate();
+            }
+
+            createHead() {
+                // Procedural stylized head geometry
+                const geometry = new THREE.IcosahedronGeometry(1.5, 4);
+
+                // Distort to head shape (ellipsoid)
+                const positions = geometry.attributes.position;
+                for (let i = 0; i < positions.count; i++) {
+                    let x = positions.getX(i);
+                    let y = positions.getY(i);
+                    let z = positions.getZ(i);
+
+                    positions.setXY(i, x * 0.85, y * 1.3);
+                    positions.setZ(i, z * 0.9 + (y > 0 ? -0.1 : 0.1)); // Slight jaw/forehead tilt
+                }
+
+                this.material = new THREE.MeshBasicMaterial({
+                    color: this.getThemeColor(),
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.4,
+                    blending: THREE.AdditiveBlending
+                });
+
+                this.head = new THREE.Mesh(geometry, this.material);
+
+                // Add facial landmark points
+                const pointsGeom = new THREE.BufferGeometry();
+                const pointsCoords = new Float32Array([
+                    -0.4, 0.4, 0.9,  // Left Eye
+                    0.4, 0.4, 0.9,  // Right Eye
+                    0, 0, 1.2,      // Nose
+                    0, -0.6, 1.0    // Mouth
+                ]);
+                pointsGeom.setAttribute('position', new THREE.BufferAttribute(pointsCoords, 3));
+                const pointsMat = new THREE.PointsMaterial({ color: this.getThemeColor(), size: 0.1, transparent: true });
+                this.landmarks = new THREE.Points(pointsGeom, pointsMat);
+                this.head.add(this.landmarks);
+
+                this.scene.add(this.head);
+            }
+
+            createRadar() {
+                const ringGeom = new THREE.RingGeometry(1.8, 1.85, 64);
+                this.ringMat = new THREE.MeshBasicMaterial({ color: this.getThemeColor(), transparent: true, opacity: 0.15, side: THREE.DoubleSide });
+                this.ring = new THREE.Mesh(ringGeom, this.ringMat);
+                this.ring.position.z = -0.5;
+                this.scene.add(this.ring);
+            }
+
+            getThemeColor() {
+                return document.body.classList.contains('light-theme') ? 0xA40D33 : 0x00f3ff;
+            }
+
+            addEvents() {
+                window.addEventListener('mousemove', (e) => {
+                    this.mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+                    this.mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                });
+
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth < 1200) {
+                        this.container.style.display = 'none';
+                        return;
+                    }
+                    this.container.style.display = 'block';
+                    this.camera.aspect = this.container.clientWidth / this.container.clientHeight;
+                    this.camera.updateProjectionMatrix();
+                    this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+                });
+            }
+
+            pulse() {
+                this.pulseIntensity = 1.0;
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+
+                const time = Date.now() * 0.001;
+
+                // Idle floating & rotation
+                this.head.position.y = Math.sin(time * 0.5) * 0.15;
+                this.head.rotation.y += 0.005;
+
+                // Mouse interaction lerp
+                this.targetRotation.x = this.mouse.y * 0.3;
+                this.targetRotation.y = this.mouse.x * 0.4;
+
+                this.currentRotation.x += (this.targetRotation.x - this.currentRotation.x) * 0.05;
+                this.currentRotation.y += (this.targetRotation.y - this.currentRotation.y) * 0.05;
+
+                this.head.rotation.x = this.currentRotation.x;
+                this.head.rotation.set(this.currentRotation.x, this.head.rotation.y, this.currentRotation.y * 0.5);
+
+                // Pulse Effect
+                if (this.pulseIntensity > 0) {
+                    this.pulseIntensity -= 0.02;
+                    const c = new THREE.Color(this.getThemeColor());
+                    const g = new THREE.Color(0x00ff88);
+                    this.material.color.lerpColors(c, g, this.pulseIntensity);
+                    this.material.opacity = 0.4 + (this.pulseIntensity * 0.6);
+                } else {
+                    this.material.color.set(this.getThemeColor());
+                    this.material.opacity = 0.4;
+                }
+
+                // Sync colors and Ring rotation
+                this.material.color.set(this.getThemeColor());
+                this.ringMat.color.set(this.getThemeColor());
+                this.ring.rotation.z -= 0.01;
+
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            window.AIAssistant = new AIAssistantHUD();
+        });
+    </script>
+</body>
+
+</html>

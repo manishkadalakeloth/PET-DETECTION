@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Gaps | Race Detection System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        :root { --primary:#00f3ff; --success:#00ff88; --warning:#ffcc00; --danger:#ff3366;
+                --bg-card:linear-gradient(145deg,#1a1a2e 0%,#16162a 100%); --border:#2a2a4a; }
+        *,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+        body { background:#0a0a14; color:#ddd; font-family:'Inter',sans-serif; min-height:100vh; }
+        .wrap { max-width:1400px; margin:0 auto; padding:22px 24px; }
+
+        .back-btn { display:inline-flex; align-items:center; gap:8px; padding:7px 16px;
+            font-size:0.82rem; font-weight:600; color:#888; background:transparent;
+            border:1px solid #333; border-radius:8px; text-decoration:none; cursor:pointer;
+            transition:all .2s; margin-bottom:18px; }
+        .back-btn:hover { color:#fff; border-color:var(--primary); background:rgba(0,243,255,.08); }
+
+        .page-hdr { text-align:center; margin-bottom:24px; }
+        .page-title { font-family:'Orbitron',sans-serif; font-size:1.55rem; font-weight:700;
+            color:#fff; text-transform:uppercase; letter-spacing:4px;
+            text-shadow:0 0 20px var(--danger),0 0 40px rgba(255,51,102,.35); margin-bottom:6px; }
+        .page-sub { font-size:0.88rem; color:#666; }
+        .page-sub strong { color:var(--danger); }
+
+        /* Filter row */
+        .filter-row { background:var(--bg-card); border:1px solid var(--border); border-radius:12px;
+            padding:16px 20px; margin-bottom:18px; display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; }
+        .fg { display:flex; flex-direction:column; gap:6px; flex:1; min-width:160px; }
+        .fl { font-size:0.7rem; color:#666; text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+        .ti { background:#0d0d1a; border:1px solid var(--border); border-radius:8px;
+            padding:9px 13px; color:#fff; font-family:'Inter',sans-serif; font-size:0.88rem;
+            transition:border .2s; width:100%; }
+        .ti:focus { outline:none; border-color:var(--danger); box-shadow:0 0 10px rgba(255,51,102,.2); }
+
+        .run-btn { padding:10px 26px; font-family:'Orbitron',sans-serif; font-size:0.72rem;
+            font-weight:700; text-transform:uppercase; letter-spacing:2px; color:#fff;
+            background:linear-gradient(135deg,#ff3366,#cc0033); border:none; border-radius:10px;
+            cursor:pointer; white-space:nowrap; box-shadow:0 4px 18px rgba(255,51,102,.35); transition:all .25s; }
+        .run-btn:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(255,51,102,.55); }
+        .run-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+        /* Summary row */
+        .sum-row { display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+        .sc { background:var(--bg-card); border:1px solid var(--border); border-radius:12px;
+            padding:14px 18px; flex:1; min-width:130px; text-align:center;
+            position:relative; overflow:hidden; transition:all .25s; cursor:pointer; }
+        .sc::before { content:''; position:absolute; top:0; left:0; right:0; height:3px;
+            background:var(--sc,var(--primary)); box-shadow:0 0 10px var(--sc,var(--primary)); }
+        .sc:hover,.sc.active { transform:translateY(-3px); border-color:var(--sc,var(--primary)); }
+        .sc i { font-size:1.3rem; color:var(--sc,var(--primary)); margin-bottom:5px; display:block; }
+        .sc .sv { font-family:'Orbitron',sans-serif; font-size:1.6rem; font-weight:700; color:#fff; line-height:1; margin-bottom:3px; }
+        .sc .sl { font-size:0.65rem; color:#666; text-transform:uppercase; letter-spacing:1px; }
+
+        /* Toolbar */
+        .toolbar { display:flex; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap; }
+        .srch { background:#0d0d1a; border:1px solid var(--border); border-radius:8px;
+            padding:9px 14px; color:#fff; font-size:0.85rem; flex:1; min-width:200px; }
+        .srch:focus { outline:none; border-color:var(--primary); }
+        .exp-btn { padding:8px 18px; font-size:0.73rem; font-weight:600; cursor:pointer;
+            background:rgba(0,255,136,.08); border:1px solid var(--success); color:var(--success);
+            border-radius:8px; display:inline-flex; align-items:center; gap:6px; transition:all .2s; }
+        .exp-btn:hover { background:rgba(0,255,136,.18); }
+        .cnt { font-size:0.78rem; color:#555; margin-left:auto; }
+
+        /* ── BIB Cards Grid ── */
+        .bib-grid {
+            display:grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap:14px;
+        }
+
+        .bib-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0;
+            overflow: hidden;
+            transition: all 0.25s;
+            position: relative;
+        }
+        .bib-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,.5), 0 0 20px var(--card-glow, rgba(255,51,102,.15));
+            border-color: var(--card-accent, rgba(255,51,102,.4));
+        }
+
+        /* Top accent stripe */
+        .bib-card .card-stripe {
+            height: 4px;
+            background: var(--card-accent, var(--danger));
+            box-shadow: 0 0 12px var(--card-accent, var(--danger));
+        }
+
+        .card-body { padding: 16px 18px 14px; }
+
+        /* BIB number hero */
+        .card-bib-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+        .card-bib-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255,255,255,.15);
+        }
+        .card-face-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .cfb-zero {
+            background: rgba(255,51,102,.15);
+            color: #ff3366;
+            border: 1px solid rgba(255,51,102,.35);
+        }
+        .cfb-one {
+            background: rgba(255,204,0,.15);
+            color: #ffcc00;
+            border: 1px solid rgba(255,204,0,.35);
+        }
+
+        /* Meta pills (date & batch) */
+        .card-meta {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.08);
+            color: #888;
+        }
+        .meta-pill i { font-size: 0.6rem; }
+        .meta-pill.mp-date { color: #8888cc; border-color: rgba(136,136,204,.2); }
+        .meta-pill.mp-batch { color: #a78bfa; border-color: rgba(167,139,250,.2); }
+
+        /* ── Detection breakdown bar ── */
+        .det-bar-wrap { margin-bottom: 10px; }
+        .det-bar-label {
+            font-size: 0.62rem;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        .det-bar {
+            display: flex;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #111122;
+        }
+        .det-bar-seg {
+            height: 100%;
+            transition: width 0.4s ease;
+            min-width: 0;
+        }
+        .seg-face  { background: var(--danger); }
+        .seg-both  { background: var(--success); }
+        .seg-bib   { background: var(--warning); }
+
+        /* Legend */
+        .det-legend {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .leg-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.7rem;
+        }
+        .leg-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .leg-val {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: #fff;
+        }
+        .leg-lbl { color: #555; }
+
+        /* Total at bottom */
+        .card-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,.05);
+            margin-top: 4px;
+        }
+        .card-total-lbl { font-size: 0.65rem; color: #444; text-transform: uppercase; }
+        .card-total-val { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: #666; font-weight: 700; }
+
+        /* States */
+        .state-box { text-align:center; padding:55px 20px; color:#444; }
+        .state-box i { font-size:2.5rem; margin-bottom:12px; display:block; }
+        .state-box.load { color:var(--danger); }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .spin { animation:spin 1s linear infinite; display:inline-block; }
+
+        /* ── Multi-Select Batch Dropdown ── */
+        .ms-wrap { position:relative; min-width:200px; max-width:260px; }
+        .ms-trigger { background:#0d0d1a; border:1px solid var(--border); border-radius:8px;
+            padding:9px 36px 9px 13px; color:#fff; font-size:0.88rem; cursor:pointer;
+            user-select:none; position:relative; transition:border .2s, box-shadow .2s;
+            white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+            display:flex; align-items:center; gap:8px; }
+        .ms-trigger:hover { border-color:rgba(255,51,102,.5); }
+        .ms-trigger.open { border-color:var(--danger); box-shadow:0 0 12px rgba(255,51,102,.2); }
+        .ms-trigger .ms-arrow { position:absolute; right:10px; top:50%; transform:translateY(-50%);
+            color:#666; font-size:0.72rem; transition:transform .2s; pointer-events:none; }
+        .ms-trigger.open .ms-arrow { transform:translateY(-50%) rotate(180deg); color:var(--danger); }
+        .ms-count { display:inline-flex; align-items:center; justify-content:center;
+            min-width:20px; height:20px; padding:0 6px; background:rgba(255,51,102,.2);
+            border:1px solid rgba(255,51,102,.4); border-radius:20px; font-size:0.65rem;
+            font-weight:700; color:var(--danger); flex-shrink:0; }
+        .ms-label { flex:1; overflow:hidden; text-overflow:ellipsis; }
+        .ms-panel { display:none; position:absolute; top:calc(100% + 6px); left:0; right:0;
+            background:#0f0f1f; border:1px solid var(--danger); border-radius:10px; z-index:999;
+            overflow:hidden; box-shadow:0 8px 32px rgba(0,0,0,.7), 0 0 20px rgba(255,51,102,.1);
+            animation:msIn .15s ease; }
+        @keyframes msIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+        .ms-panel.open { display:block; }
+        .ms-ctrl { display:flex; gap:6px; padding:10px 12px 8px; border-bottom:1px solid rgba(255,51,102,.15); }
+        .ms-ctrl-btn { flex:1; padding:5px 0; font-size:0.68rem; font-weight:700;
+            text-transform:uppercase; letter-spacing:.5px; border-radius:6px; cursor:pointer;
+            transition:all .15s; border:none; }
+        .ms-all  { background:rgba(255,51,102,.15); color:var(--danger); }
+        .ms-all:hover  { background:rgba(255,51,102,.3); }
+        .ms-none { background:rgba(255,255,255,.06); color:#888; }
+        .ms-none:hover { background:rgba(255,255,255,.12); color:#ccc; }
+        .ms-list { max-height:200px; overflow-y:auto; padding:6px 0; scrollbar-width:thin; scrollbar-color:#2a2a4a transparent; }
+        .ms-item { display:flex; align-items:center; gap:10px; padding:7px 14px; cursor:pointer; transition:background .12s; }
+        .ms-item:hover { background:rgba(255,51,102,.08); }
+        .ms-item input[type=checkbox] { display:none; }
+        .ms-pill { flex:1; padding:4px 12px; border-radius:20px; font-size:0.78rem; font-weight:600;
+            text-align:center; transition:all .15s; border:1px solid #2a2a4a; background:rgba(255,255,255,.04); color:#777; }
+        .ms-item.checked .ms-pill { background:rgba(255,51,102,.18); border-color:rgba(255,51,102,.4);
+            color:var(--danger); box-shadow:0 0 8px rgba(255,51,102,.15); }
+        .ms-tick { width:16px; height:16px; border-radius:4px; flex-shrink:0; border:1.5px solid #2a2a4a;
+            background:transparent; display:flex; align-items:center; justify-content:center;
+            transition:all .15s; font-size:0.6rem; color:transparent; }
+        .ms-item.checked .ms-tick { background:var(--danger); border-color:var(--danger); color:#fff; }
+
+        @media (max-width:600px) {
+            .bib-grid { grid-template-columns: 1fr; }
+            .sum-row { flex-direction:column; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <a href="/" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+
+    <div class="page-hdr">
+        <div class="page-title"><i class="fas fa-exclamation-triangle"></i> Detection Gaps</div>
+        <div class="page-sub">BIBs with <strong>0 or 1</strong> face-only (<code style="color:var(--danger)">detection_type: "face"</code>) records</div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-row">
+        <div class="fg" style="max-width:280px;">
+            <div class="fl"><i class="fas fa-database"></i> MongoDB Database</div>
+            <input class="ti" id="dbName" type="text" placeholder="Bihar_begusrai_2026_04_20" value="{{ current_db }}">
+        </div>
+        <div class="fg ms-wrap" id="batchWrap">
+            <div class="fl"><i class="fas fa-layer-group"></i> Batches</div>
+            <div class="ms-trigger" id="msTrigger" onclick="toggleMs()">
+                <span class="ms-count" id="msCount">0</span>
+                <span class="ms-label" id="msLabel">All Batches</span>
+                <i class="fas fa-chevron-down ms-arrow"></i>
+            </div>
+            <div class="ms-panel" id="msPanel">
+                <div class="ms-ctrl">
+                    <button class="ms-ctrl-btn ms-all" onclick="msSelectAll(event)">✓ All</button>
+                    <button class="ms-ctrl-btn ms-none" onclick="msClearAll(event)">✗ None</button>
+                </div>
+                <div class="ms-list">
+                    {% for b in dropdown_data.batches %}
+                    <div class="ms-item checked" id="msitem_{{ b }}" onclick="msToggle('{{ b }}')">
+                        <span class="ms-tick">✓</span>
+                        <span class="ms-pill">Batch {{ b }}</span>
+                        <input type="checkbox" class="bcb" value="{{ b }}" checked>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <button class="run-btn" id="runBtn" onclick="run()">
+            <i class="fas fa-search"></i> FIND GAPS
+        </button>
+    </div>
+
+    <!-- Summary -->
+    <div class="sum-row" id="sumRow" style="display:none;">
+        <div class="sc" style="--sc:#aaa;">
+            <i class="fas fa-users"></i>
+            <div class="sv" id="sTot">0</div>
+            <div class="sl">Total BIBs in DB</div>
+        </div>
+        <div class="sc" style="--sc:var(--success);">
+            <i class="fas fa-check-circle"></i>
+            <div class="sv" id="sOk">0</div>
+            <div class="sl">Face ≥2 (OK)</div>
+        </div>
+        <div class="sc" style="--sc:var(--danger);" onclick="filterCard('zero')">
+            <i class="fas fa-times-circle"></i>
+            <div class="sv" id="sZero">0</div>
+            <div class="sl">0 Face Records ❌</div>
+        </div>
+        <div class="sc" style="--sc:var(--warning);" onclick="filterCard('one')">
+            <i class="fas fa-exclamation-circle"></i>
+            <div class="sv" id="sOne">0</div>
+            <div class="sl">Only 1 Face Record ⚠️</div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar" id="toolbar" style="display:none;">
+        <input class="srch" id="srch" placeholder="🔍  Search BIB number..." oninput="rend()">
+        <button class="exp-btn" onclick="exportCSV()"><i class="fas fa-download"></i> CSV</button>
+        <span class="cnt" id="cnt"></span>
+    </div>
+
+    <!-- States -->
+    <div class="state-box" id="stInit">
+        <i class="fas fa-exclamation-triangle" style="color:var(--danger);opacity:.25;"></i>
+        <p>Choose filters and click <strong>FIND GAPS</strong></p>
+    </div>
+    <div class="state-box load" id="stLoad" style="display:none;">
+        <i class="fas fa-circle-notch spin"></i><p>Analysing MongoDB...</p>
+    </div>
+    <div class="state-box" id="stEmpty" style="display:none;">
+        <i class="fas fa-check-circle" style="color:var(--success);opacity:.35;"></i>
+        <p>🎉 No gaps — every BIB has ≥2 face-only detections!</p>
+    </div>
+
+    <!-- BIB Cards Grid -->
+    <div class="bib-grid" id="bibGrid"></div>
+</div>
+
+<script>
+let all = [], filtered = [], cardF = null;
+
+async function run() {
+    const db = document.getElementById('dbName').value.trim();
+    const bs = [...document.querySelectorAll('.bcb:checked')].map(c => c.value);
+    if (!db) { alert('Enter a database name.'); return; }
+
+    setState('load');
+    document.getElementById('runBtn').disabled = true;
+
+    try {
+        const r = await fetch('/api/detection_gaps_data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ db_name: db, batches: bs })
+        });
+        const d = await r.json();
+        if (!d.success) throw new Error(d.error);
+
+        all = d.rows;
+        cardF = null;
+        updateSum(d.summary);
+        document.getElementById('sumRow').style.display = 'flex';
+        document.getElementById('toolbar').style.display = 'flex';
+        rend();
+    } catch (e) { alert('Error: ' + e.message); setState('init'); }
+    finally { document.getElementById('runBtn').disabled = false; }
+}
+
+function setState(s) {
+    ['stInit','stLoad','stEmpty'].forEach(id => document.getElementById(id).style.display = 'none');
+    document.getElementById('bibGrid').innerHTML = '';
+    const map = { init:'stInit', load:'stLoad', empty:'stEmpty' };
+    if (map[s]) document.getElementById(map[s]).style.display = 'block';
+}
+
+function updateSum(s) {
+    document.getElementById('sTot').textContent  = s.total_bibs || 0;
+    document.getElementById('sOk').textContent   = s.ok_bibs    || 0;
+    document.getElementById('sZero').textContent  = s.zero_face  || 0;
+    document.getElementById('sOne').textContent   = s.one_face   || 0;
+}
+
+function filterCard(f) {
+    cardF = cardF === f ? null : f;
+    document.querySelectorAll('.sc').forEach(c => c.classList.remove('active'));
+    if (cardF) {
+        const m = { zero: 2, one: 3 };
+        if (m[cardF]) document.querySelectorAll('.sc')[m[cardF]].classList.add('active');
+    }
+    rend();
+}
+
+function rend() {
+    const q = (document.getElementById('srch').value || '').toLowerCase();
+    filtered = all.filter(r => {
+        const mQ = !q || r.bib.toLowerCase().includes(q);
+        let mC = true;
+        if (cardF === 'zero') mC = r.face_only_count === 0;
+        if (cardF === 'one')  mC = r.face_only_count === 1;
+        return mQ && mC;
+    });
+    document.getElementById('cnt').textContent = filtered.length + ' BIB' + (filtered.length !== 1 ? 's' : '');
+
+    if (!filtered.length) {
+        setState(all.length ? 'empty' : 'init');
+        return;
+    }
+    ['stInit','stLoad','stEmpty'].forEach(id => document.getElementById(id).style.display = 'none');
+
+    const grid = document.getElementById('bibGrid');
+    grid.innerHTML = filtered.map(r => {
+        const fc = r.face_only_count;
+        const isZero = fc === 0;
+        const accent = isZero ? '#ff3366' : '#ffcc00';
+        const glow   = isZero ? 'rgba(255,51,102,.15)' : 'rgba(255,204,0,.15)';
+        const badgeClass = isZero ? 'cfb-zero' : 'cfb-one';
+        const badgeIcon  = isZero ? 'fa-times' : 'fa-exclamation';
+        const badgeText  = isZero ? '0 FACE' : '1 FACE';
+
+        const total = r.total_records || 1;
+        const pFace = Math.round((fc / total) * 100);
+        const pBoth = Math.round((r.both_count / total) * 100);
+        const pBib  = Math.round((r.bib_only_count / total) * 100);
+
+        return `<div class="bib-card" style="--card-accent:${accent}; --card-glow:${glow};">
+            <div class="card-stripe"></div>
+            <div class="card-body">
+                <div class="card-bib-row">
+                    <span class="card-bib-num">${r.bib}</span>
+                    <span class="card-face-badge ${badgeClass}"><i class="fas ${badgeIcon}"></i> ${badgeText}</span>
+                </div>
+
+                <div class="card-meta">
+                    <span class="meta-pill mp-date"><i class="fas fa-calendar"></i> ${r.date || '—'}</span>
+                    <span class="meta-pill mp-batch"><i class="fas fa-layer-group"></i> Batch ${r.batch || '—'}</span>
+                </div>
+
+                <div class="det-bar-wrap">
+                    <div class="det-bar-label">Detection Breakdown</div>
+                    <div class="det-bar">
+                        <div class="det-bar-seg seg-face" style="width:${pFace}%"></div>
+                        <div class="det-bar-seg seg-both" style="width:${pBoth}%"></div>
+                        <div class="det-bar-seg seg-bib" style="width:${pBib}%"></div>
+                    </div>
+                </div>
+
+                <div class="det-legend">
+                    <div class="leg-item">
+                        <span class="leg-dot" style="background:var(--danger)"></span>
+                        <span class="leg-val">${fc}</span>
+                        <span class="leg-lbl">Face</span>
+                    </div>
+                    <div class="leg-item">
+                        <span class="leg-dot" style="background:var(--success)"></span>
+                        <span class="leg-val">${r.both_count}</span>
+                        <span class="leg-lbl">Both</span>
+                    </div>
+                    <div class="leg-item">
+                        <span class="leg-dot" style="background:var(--warning)"></span>
+                        <span class="leg-val">${r.bib_only_count}</span>
+                        <span class="leg-lbl">BIB</span>
+                    </div>
+                </div>
+
+                <div class="card-total">
+                    <span class="card-total-lbl">Total Records</span>
+                    <span class="card-total-val">${r.total_records}</span>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function exportCSV() {
+    if (!filtered.length) return;
+    const h = ['BIB','Date','Batch','Face-Only','Both','BIB-Only','Total'];
+    const rows = filtered.map(r => [r.bib, r.date, r.batch, r.face_only_count, r.both_count, r.bib_only_count, r.total_records]);
+    const csv = [h, ...rows].map(r => r.join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `detection_gaps_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+}
+
+// ── Batch Multi-Select ──────────────────────────────────────────────
+function toggleMs() {
+    document.getElementById('msTrigger').classList.toggle('open');
+    document.getElementById('msPanel').classList.toggle('open');
+}
+function msToggle(v) {
+    const item = document.getElementById('msitem_' + v);
+    const cb = item.querySelector('.bcb');
+    cb.checked = !cb.checked;
+    item.classList.toggle('checked', cb.checked);
+    msUpdateLabel();
+}
+function msSelectAll(e) {
+    e.stopPropagation();
+    document.querySelectorAll('.ms-item').forEach(i => { i.querySelector('.bcb').checked = true; i.classList.add('checked'); });
+    msUpdateLabel();
+}
+function msClearAll(e) {
+    e.stopPropagation();
+    document.querySelectorAll('.ms-item').forEach(i => { i.querySelector('.bcb').checked = false; i.classList.remove('checked'); });
+    msUpdateLabel();
+}
+function msUpdateLabel() {
+    const allItems = document.querySelectorAll('.ms-item');
+    const chk = document.querySelectorAll('.ms-item.checked');
+    document.getElementById('msCount').textContent = chk.length;
+    if (chk.length === 0)                    document.getElementById('msLabel').textContent = 'None selected';
+    else if (chk.length === allItems.length) document.getElementById('msLabel').textContent = 'All Batches';
+    else document.getElementById('msLabel').textContent = [...chk].map(i => 'B' + i.querySelector('.bcb').value).join(', ');
+}
+document.addEventListener('click', e => {
+    if (!document.getElementById('batchWrap').contains(e.target)) {
+        document.getElementById('msTrigger').classList.remove('open');
+        document.getElementById('msPanel').classList.remove('open');
+    }
+});
+window.addEventListener('load', () => msUpdateLabel());
+</script>
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

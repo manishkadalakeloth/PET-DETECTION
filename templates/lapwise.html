@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAPWISE PROCESSING | Race Detection System</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --primary-glow: rgba(0, 243, 255, 0.4);
+            --secondary: #ff2d75;
+            --success: #00ff88;
+            --success-glow: rgba(0, 255, 136, 0.3);
+            --warning: #ffcc00;
+            --danger: #ff3366;
+            --danger-glow: rgba(255, 51, 102, 0.4);
+            --bg-card: rgba(18, 18, 30, 0.75);
+            --bg-input: #0a0a14;
+            --border-dim: rgba(42, 42, 74, 0.5);
+            --border-bright: rgba(0, 243, 255, 0.3);
+            --text-dim: #888;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #08080f;
+            color: #e0e0e0;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(255, 51, 102, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(0, 243, 255, 0.05) 0%, transparent 40%);
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.1;
+        }
+
+        .wrap {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            font-size: .85rem;
+            font-weight: 600;
+            color: #aaa;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-dim);
+            border-radius: 12px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 30px;
+            backdrop-filter: blur(5px);
+        }
+
+        .back-btn:hover {
+            color: #fff;
+            border-color: var(--primary);
+            background: rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 15px var(--primary-glow);
+            transform: translateX(-5px);
+        }
+
+        .page-hdr {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .page-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            text-shadow: 0 0 20px var(--danger), 0 0 40px var(--danger-glow);
+            margin-bottom: 12px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .page-sub {
+            font-size: 0.95rem;
+            color: #888;
+            letter-spacing: 1px;
+        }
+
+        .config-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-bright);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .config-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: scanHorizontal 3s linear infinite;
+        }
+
+        @keyframes scanHorizontal {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .fg {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .fl {
+            font-size: .65rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tech-input {
+            background: #0a0a1a;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: .95rem;
+            outline: none;
+            transition: all .3s;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .tech-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .batch-list-wrap {
+            max-height: 250px;
+            overflow-y: auto;
+            background: #0a0a1a;
+            border: 1px solid rgba(0, 243, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            scrollbar-width: thin;
+        }
+
+        .batch-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .batch-item:hover {
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        .batch-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .batch-item label {
+            cursor: pointer;
+            color: #ccc;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin: 0;
+            flex: 1;
+        }
+
+        .info-panel {
+            margin-top: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-dim);
+            border-radius: 16px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .info-panel p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin: 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .run-btn {
+            width: 100%;
+            padding: 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: .9rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--danger), #990022);
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--danger-glow);
+            transition: all .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .run-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px var(--danger-glow);
+            filter: brightness(1.1);
+        }
+
+        .run-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-box {
+            margin-top: 25px;
+            padding: 18px 25px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status-box.show {
+            display: flex;
+            animation: slideInUp 0.4s ease;
+        }
+
+        .status-box.success {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+
+        .status-box.error {
+            background: rgba(255, 51, 102, 0.1);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .status-box.processing {
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <a href="/" class="back-btn">
+            <i class="fas fa-arrow-left"></i> RETURN TO HUB
+        </a>
+
+        <div class="page-hdr">
+            <h1 class="page-title">LAPWISE SYNC</h1>
+            <p class="page-sub">Database correlation: Mapping CCTV detections to temporal lap registries</p>
+        </div>
+
+        <div class="config-card">
+            <div class="card-title"><i class="fas fa-satellite-dish"></i> SYNCHRONIZATION PARAMETERS</div>
+
+            <div class="field-row">
+                <div class="fg">
+                    <label class="fl"><i class="fas fa-map-marker-alt"></i> VENUE</label>
+                    <select id="lapwiseLocation" class="tech-input">
+                        <option value="">SELECT LOCATION</option>
+                        {% for id, name in dropdown_data.locations %}
+                        <option value="{{ id }}" data-short="{{ name }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="fg">
+                    <label class="fl"><i class="fas fa-calendar-day"></i> PET DATE</label>
+                    <select id="lapwiseDate" class="tech-input">
+                        <option value="">SELECT DATE</option>
+                        {% for date in dropdown_data.dates %}
+                        <option value="{{ date }}">{{ date }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="fg" style="margin-bottom: 25px;">
+                <label class="fl"><i class="fas fa-layer-group"></i> BATCH REGISTRY</label>
+                <div class="batch-list-wrap">
+                    {% for b in dropdown_data.batches %}
+                    <div class="batch-item">
+                        <input type="checkbox" id="lapwiseBatch_{{ b }}" name="lapwiseBatch" value="{{ b }}" />
+                        <label for="lapwiseBatch_{{ b }}">Batch {{ b }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <p><i class="fas fa-info-circle" style="color: var(--primary);"></i> This operation initiates a
+                    background kernel to cross-reference visual detections with database-indexed lap times, establishing
+                    a unified temporal registry.</p>
+            </div>
+
+            <button class="run-btn" id="runBtn" onclick="runLapwise()">
+                <span id="btnText"><i class="fas fa-bolt"></i> INITIATE SYNCHRONIZATION</span>
+            </button>
+
+            <div class="status-box" id="statusBox">
+                <i id="statusIcon"></i>
+                <span id="statusText"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function runLapwise() {
+            const locationEl = document.getElementById('lapwiseLocation');
+            const dateEl = document.getElementById('lapwiseDate');
+            const batchCheckboxes = document.querySelectorAll('input[name="lapwiseBatch"]:checked');
+            const btn = document.getElementById('runBtn');
+            const btnText = document.getElementById('btnText');
+            const statusBox = document.getElementById('statusBox');
+
+            const locationId = locationEl.value;
+            const petDate = dateEl.value;
+            const batches = Array.from(batchCheckboxes).map(cb => cb.value);
+
+            if (!locationId || !petDate) {
+                showStatus('error', 'Select Venue and PET Date');
+                return;
+            }
+
+            if (batches.length === 0) {
+                showStatus('error', 'Select at least one Batch');
+                return;
+            }
+
+            btn.disabled = true;
+            btnText.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ENGAGING...';
+            statusBox.className = 'status-box show processing';
+            document.getElementById('statusIcon').className = 'fas fa-spinner fa-spin';
+            document.getElementById('statusText').textContent = 'Starting lapwise correlation kernel...';
+
+            try {
+                const res = await fetch('/run_lapwise', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        location_id: locationId,
+                        date: petDate,
+                        batches: batches
+                    })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    showStatus('success', data.message);
+                } else {
+                    showStatus('error', data.message || 'Kernel Exception');
+                }
+            } catch (e) {
+                showStatus('error', 'Network Outage - Kernel Unreachable');
+            } finally {
+                btn.disabled = false;
+                btnText.innerHTML = '<i class="fas fa-bolt"></i> INITIATE SYNCHRONIZATION';
+            }
+        }
+
+        function showStatus(type, message) {
+            const statusBox = document.getElementById('statusBox');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusText = document.getElementById('statusText');
+
+            statusBox.className = 'status-box show ' + type;
+            if (type === 'success') {
+                statusIcon.className = 'fas fa-check-circle';
+            } else if (type === 'error') {
+                statusIcon.className = 'fas fa-exclamation-circle';
+            } else {
+                statusIcon.className = 'fas fa-spinner fa-spin';
+            }
+            statusText.textContent = message;
+        }
+
+        // --- AUTO LOADING LOGIC ---
+        function initPage() {
+            autoSelectToday();
+            autoSelectLocation();
+        }
+
+        function autoSelectToday() {
+            const dateEl = document.getElementById('lapwiseDate');
+            if (!dateEl || dateEl.value) return;
+
+            const now = new Date();
+            const d = String(now.getDate()).padStart(2, '0');
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const y = now.getFullYear();
+            
+            const formats = [`${d}-${m}-${y}`, `${y}-${m}-${d}`];
+
+            for (let fmt of formats) {
+                for (let option of dateEl.options) {
+                    if (option.value === fmt) {
+                        dateEl.value = fmt;
+                        return;
+                    }
+                }
+            }
+            if (!dateEl.value && dateEl.options.length > 1) {
+                dateEl.selectedIndex = dateEl.options.length - 1;
+            }
+        }
+
+        function autoSelectLocation() {
+            const locEl = document.getElementById('lapwiseLocation');
+            if (!locEl || locEl.value) return;
+
+            if (locEl.options.length > 1) {
+                locEl.selectedIndex = 1;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+    <script src="{{ url_for('static', filename='js/form-persistence.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+
+</html>

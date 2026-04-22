@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Facial Recognition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --card-glass: rgba(30, 41, 59, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.1);
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+        }
+        header {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        p.subtitle {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+        .container {
+            display: flex;
+            gap: 2rem;
+            max-width: 1200px;
+            width: 100%;
+            padding: 0 2rem;
+            box-sizing: border-box;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: var(--card-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 450px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            color: #e2e8f0;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-glass);
+            background: rgba(15, 23, 42, 0.6);
+            color: white;
+            font-family: inherit;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        button {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+        }
+        button:hover {
+            background: var(--primary-hover);
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-glass);
+            display: none;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .success-text {
+            color: #4ade80;
+            font-weight: bold;
+        }
+        .error-text {
+            color: #f87171;
+        }
+        .match-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Custom scrollbar for results */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2); 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2); 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.4); 
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Facial Recognition AI</h1>
+        <p class="subtitle">RetinaFace Detection & InsightFace Glint Model</p>
+    </header>
+
+    <div class="container">
+        <!-- One to One Card -->
+        <div class="card">
+            <h2>One-to-One Match</h2>
+            
+            <div class="input-group">
+                <label>Image 1 Path (Absolute)</label>
+                <input type="text" id="1to1-path1" placeholder="e.g. C:/images/face1.jpg">
+            </div>
+            <div class="input-group">
+                <label>Image 2 Path (Absolute)</label>
+                <input type="text" id="1to1-path2" placeholder="e.g. C:/images/face2.jpg">
+            </div>
+            
+            <button onclick="runOneToOne()" id="btn-1to1">Compare Faces</button>
+            <div class="spinner" id="spinner-1to1" style="margin-top:1rem;"></div>
+            
+            <div class="result-box" id="result-1to1"></div>
+        </div>
+
+        <!-- One to N Card -->
+        <div class="card">
+            <h2>One-to-N Match</h2>
+            
+            <div class="input-group">
+                <label>Source Image Path (Absolute)</label>
+                <input type="text" id="1ton-single" placeholder="e.g. C:/images/source.jpg">
+            </div>
+            <div class="input-group">
+                <label>Target Directory Path (Absolute)</label>
+                <input type="text" id="1ton-dir" placeholder="e.g. C:/images/database">
+            </div>
+            
+            <button onclick="runOneToN()" id="btn-1ton">Search Matches</button>
+            <div class="spinner" id="spinner-1ton" style="margin-top:1rem;"></div>
+            
+            <div class="result-box" id="result-1ton"></div>
+        </div>
+    </div>
+
+    <script>
+        async function runOneToOne() {
+            const path1 = document.getElementById('1to1-path1').value;
+            const path2 = document.getElementById('1to1-path2').value;
+            const btn = document.getElementById('btn-1to1');
+            const spinner = document.getElementById('spinner-1to1');
+            const resultBox = document.getElementById('result-1to1');
+            
+            if(!path1 || !path2) {
+                alert("Please enter both paths");
+                return;
+            }
+
+            btn.style.display = 'none';
+            spinner.style.display = 'block';
+            resultBox.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/one_to_one', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({path1: path1, path2: path2})
+                });
+                const data = await res.json();
+                
+                resultBox.style.display = 'block';
+                if(data.error) {
+                    resultBox.innerHTML = `<span class="error-text">Error: ${data.error}</span>`;
+                } else {
+                    const sim = (data.similarity * 100).toFixed(2);
+                    let status = data.similarity > 0.5 ? "Match Found! ✅" : "No Match ❌";
+                    resultBox.innerHTML = `
+                        <div style="text-align:center; font-size: 1.2rem; margin-bottom:0.5rem">
+                            ${status}
+                        </div>
+                        <div style="display:flex; justify-content:space-between">
+                            <span>Similarity Score:</span>
+                            <span class="success-text">${sim}%</span>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                resultBox.style.display = 'block';
+                resultBox.innerHTML = `<span class="error-text">Network error occurred</span>`;
+            } finally {
+                btn.style.display = 'block';
+                spinner.style.display = 'none';
+            }
+        }
+
+        async function runOneToN() {
+            const single = document.getElementById('1ton-single').value;
+            const dir = document.getElementById('1ton-dir').value;
+            const btn = document.getElementById('btn-1ton');
+            const spinner = document.getElementById('spinner-1ton');
+            const resultBox = document.getElementById('result-1ton');
+            
+            if(!single || !dir) {
+                alert("Please enter both paths");
+                return;
+            }
+
+            btn.style.display = 'none';
+            spinner.style.display = 'block';
+            resultBox.style.display = 'none';
+            resultBox.innerHTML = '';
+
+            try {
+                const res = await fetch('/api/one_to_n', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({single_path: single, dir_path: dir})
+                });
+                const data = await res.json();
+                
+                resultBox.style.display = 'block';
+                if(data.error) {
+                    resultBox.innerHTML = `<span class="error-text">Error: ${data.error}</span>`;
+                } else {
+                    let html = `<div style="margin-bottom:1rem; font-weight:bold;">Results (${data.matches.length}):</div>`;
+                    data.matches.forEach(m => {
+                        const sim = (m.similarity * 100).toFixed(2);
+                        const color = m.similarity > 0.5 ? '#4ade80' : '#cbd5e1';
+                        html += `
+                            <div class="match-item">
+                                <span style="font-size:0.9rem; word-break:break-all; max-width: 70%;">${m.file}</span>
+                                <span style="color:${color}; font-weight:bold;">${sim}%</span>
+                            </div>
+                        `;
+                    });
+                    if(data.matches.length === 0) {
+                        html += `<div>No valid faces found in directory.</div>`;
+                    }
+                    resultBox.innerHTML = html;
+                }
+            } catch (e) {
+                resultBox.style.display = 'block';
+                resultBox.innerHTML = `<span class="error-text">Network error occurred</span>`;
+            } finally {
+                btn.style.display = 'block';
+                spinner.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

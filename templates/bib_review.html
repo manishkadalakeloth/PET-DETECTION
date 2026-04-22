@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual Tagging | Super App</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --primary-dim: rgba(0, 243, 255, 0.15);
+            --secondary: #ff2d75;
+            --success: #00ff88;
+            --alert: #ff4444;
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-input: #1a1a25;
+            --border: #2a2a3a;
+            --text: #e0e0e0;
+            --text-dim: #888;
+            --font-head: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-body: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-dark);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            margin-bottom: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            text-decoration: none;
+            font-weight: 600;
+            font-family: var(--font-head);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        .header {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 30px 40px;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+        }
+
+        .header:hover {
+            border-color: rgba(0, 243, 255, 0.3);
+        }
+
+        .header h1 {
+            font-family: var(--font-head);
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-family: var(--font-head);
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        select:hover {
+            border-color: var(--primary);
+        }
+
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+
+        select option {
+            background: var(--bg-input);
+            color: var(--text);
+        }
+
+        .btn {
+            font-family: var(--font-head);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 14px 20px;
+            border: 1px solid var(--primary);
+            background: rgba(0, 243, 255, 0.08);
+            color: var(--primary);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: rgba(0, 243, 255, 0.15);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-success {
+            border-color: var(--success);
+            color: var(--success);
+            background: rgba(0, 255, 136, 0.08);
+            width: 100%;
+        }
+
+        .btn-success:hover {
+            background: rgba(0, 255, 136, 0.15);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            flex: 1;
+            min-width: 150px;
+            background: rgba(0, 243, 255, 0.05);
+            padding: 15px 20px;
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary);
+            background: rgba(0, 243, 255, 0.08);
+        }
+
+        .stat-label {
+            font-family: var(--font-head);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .stat-value {
+            font-family: var(--font-head);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 5px;
+        }
+
+        .bib-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 30px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s ease;
+            transition: all 0.3s;
+        }
+
+        .bib-card:hover {
+            border-color: rgba(0, 243, 255, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-info {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-label {
+            font-family: var(--font-head);
+            font-size: 0.6rem;
+            color: var(--text-dim);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .info-value {
+            font-family: var(--font-head);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .badge {
+            padding: 6px 14px;
+            font-family: var(--font-head);
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid var(--alert);
+            color: var(--alert);
+            text-transform: uppercase;
+        }
+
+        .badge.selected {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .lap-section {
+            margin-bottom: 20px;
+        }
+
+        .lap-header {
+            font-family: var(--font-head);
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .frames-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .frame-item {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            aspect-ratio: 4/3;
+        }
+
+        .frame-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 243, 255, 0.3);
+            border-color: var(--primary);
+        }
+
+        .frame-item.selected {
+            border-color: var(--success);
+            box-shadow: 0 0 0 3px rgba(0, 255, 136, 0.2);
+        }
+
+        .frame-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .frame-check {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .frame-item.selected .frame-check {
+            opacity: 1;
+            background: var(--success);
+            border-color: var(--success);
+        }
+
+        .frame-check::after {
+            content: '✓';
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /* Preview Modal */
+        #preview-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            z-index: 9999;
+            backdrop-filter: blur(20px);
+        }
+
+        #preview-modal.active {
+            display: block;
+        }
+
+        .modal-container {
+            display: flex;
+            height: 100vh;
+            padding: 30px;
+            gap: 30px;
+        }
+
+        .modal-main {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .modal-preview {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--border);
+        }
+
+        .modal-sidebar {
+            flex: 1;
+            max-width: 400px;
+            background: var(--bg-card);
+            padding: 30px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .modal-sidebar h3 {
+            font-family: var(--font-head);
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .modal-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .modal-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-info-label {
+            font-family: var(--font-head);
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .modal-info-value {
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(255, 68, 68, 0.2);
+            border: 1px solid var(--alert);
+            color: var(--alert);
+            font-size: 32px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            line-height: 1;
+            z-index: 10;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 68, 68, 0.4);
+            transform: scale(1.1);
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 243, 255, 0.2);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-size: 48px;
+            padding: 20px 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            line-height: 1;
+            z-index: 10;
+        }
+
+        .modal-nav:hover:not(:disabled) {
+            background: rgba(0, 243, 255, 0.4);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .modal-nav:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .modal-prev {
+            left: 20px;
+        }
+
+        .modal-next {
+            right: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-family: var(--font-head);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0, 243, 255, 0.2);
+            border-top: 4px solid var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Magnifier Lens CSS */
+        .image-zoom-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .magnifier-lens {
+            position: absolute;
+            border: 3px solid var(--primary);
+            cursor: none;
+            width: 400px;
+            height: 400px;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4), inset 0 0 10px rgba(0, 0, 0, 0.2);
+            display: none;
+            pointer-events: none;
+            background-repeat: no-repeat;
+            background-color: rgba(0, 243, 255, 0.05);
+            z-index: 1000;
+        }
+
+        #preview-img {
+            cursor: crosshair;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Location/DB Info Badge */
+        .info-badge {
+            text-align: right;
+            background: var(--bg-input);
+            padding: 12px 18px;
+            font-size: 0.75rem;
+            color: var(--text);
+            border: 1px solid var(--border);
+            margin-left: 20px;
+        }
+
+        .info-badge-label {
+            font-family: var(--font-head);
+            font-weight: 700;
+            color: var(--text-dim);
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+        }
+
+        .info-badge-value {
+            color: var(--primary);
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        .info-badge-db {
+            color: var(--success);
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+    </style>
+    <!-- Shared Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Back Button -->
+        <a href="/" class="back-btn">
+            <i class="fas fa-arrow-left"></i>
+            BACK TO MISSION CONTROL
+        </a>
+
+        <div class="header">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px;">
+                <h1 style="margin: 0; flex-grow: 1;"><i class="fas fa-tags"></i> MANUAL TAGGING - BIB SELECTION</h1>
+                <div class="info-badge" id="dynamicInfoBadge">
+                    <div style="margin-bottom: 6px;">
+                        <span class="info-badge-label">📍 LOCATION:</span>
+                        <span class="info-badge-value" id="currentLocation">-</span>
+                    </div>
+                    <div>
+                        <span class="info-badge-label">🗄️ DATABASE:</span>
+                        <span class="info-badge-db" id="currentDatabase">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="form-group">
+                    <label>LOCATION</label>
+                    <select id="location">
+                        <option value="">Select Location</option>
+                        {% for id, name in dropdown_data.locations %}
+                        <option value="{{ id }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>DATE</label>
+                    <select id="date">
+                        <option value="">Select Date</option>
+                        {% for d in dropdown_data.dates %}
+                        <option value="{{ d }}">{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>BATCH NUMBER</label>
+                    <select id="batch">
+                        <option value="">Select Batch</option>
+                        {% for b in dropdown_data.batches %}
+                        <option value="{{ b }}">{{ b }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>DATABASE</label>
+                    <select id="database">
+                        <option value="">Select Database</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-primary" id="loadBtn"><i class="fas fa-download"></i> LOAD BIBS</button>
+                </div>
+            </div>
+
+            <div class="stats" id="stats" style="display:none;">
+                <div class="stat-card">
+                    <div class="stat-label">TOTAL BIBS</div>
+                    <div class="stat-value" id="stat-bibs">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">TOTAL FRAMES</div>
+                    <div class="stat-value" id="stat-frames">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">SELECTED</div>
+                    <div class="stat-value" id="stat-selected">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="content-area"></div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal">
+        <div class="modal-container">
+            <div class="modal-main">
+                <button class="modal-close" id="modal-close">✕</button>
+                <button class="modal-nav modal-prev" id="modal-prev">‹</button>
+
+                <!-- Zoom Container Wrapper -->
+                <div class="image-zoom-container" id="zoom-container">
+                    <img id="preview-img" class="modal-preview" src="" alt="Preview">
+                    <div id="magnifier-lens" class="magnifier-lens"></div>
+                </div>
+
+                <button class="modal-nav modal-next" id="modal-next">›</button>
+            </div>
+
+            <div class="modal-sidebar">
+                <h3><i class="fas fa-info-circle"></i> FRAME DETAILS</h3>
+                <div class="modal-info" id="modal-info"></div>
+
+                <!-- Registration Images Section -->
+                <div id="reg-images-section" style="display:none; margin-top:20px;">
+                    <h3><i class="fas fa-camera"></i> REGISTRATION PHOTOS</h3>
+                    <div id="reg-images-container" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+                        <!-- Registration images will be loaded here -->
+                    </div>
+                    <div id="reg-rollno" style="font-size:0.7rem; color:var(--text-dim); margin-bottom:15px;"></div>
+                </div>
+
+                <button class="btn btn-success" id="modal-confirm-btn">
+                    <i class="fas fa-check"></i> CONFIRM SELECTION
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const contentArea = document.getElementById('content-area');
+        const loadBtn = document.getElementById('loadBtn');
+        const modal = document.getElementById('preview-modal');
+        const previewImg = document.getElementById('preview-img');
+        const zoomContainer = document.getElementById('zoom-container');
+        const magnifierLens = document.getElementById('magnifier-lens');
+        const modalInfo = document.getElementById('modal-info');
+        const confirmBtn = document.getElementById('modal-confirm-btn');
+        const statsEl = document.getElementById('stats');
+        const prevBtn = document.getElementById('modal-prev');
+        const nextBtn = document.getElementById('modal-next');
+
+        let selectedFrames = {};  // { bibNumber: frameId }
+        let currentPreviewFrame = null;
+        let currentBibFrames = [];  // All frames for current bib
+        let currentFrameIndex = 0;
+        let loadedBibsData = [];  // Store full bib data with time_match info
+
+        loadBtn.onclick = loadBibs;
+        document.getElementById('modal-close').onclick = closeModal;
+        prevBtn.onclick = showPrevFrame;
+        nextBtn.onclick = showNextFrame;
+
+        // Function to update location and database info
+        async function updateDatabaseInfo(locationId, date) {
+            try {
+                const res = await fetch(`/api/get_database_info?location_id=${locationId}&date=${date}`);
+                const data = await res.json();
+
+                if (data.location_name) {
+                    document.getElementById('currentLocation').textContent = data.location_name;
+                } else if (locationId) {
+                    document.getElementById('currentLocation').textContent = `ID: ${locationId}`;
+                }
+
+                if (data.database_name) {
+                    document.getElementById('currentDatabase').textContent = data.database_name;
+                }
+            } catch (err) {
+                console.error('Error fetching database info:', err);
+                if (locationId) {
+                    document.getElementById('currentLocation').textContent = `ID: ${locationId}`;
+                }
+            }
+        }
+
+        // Function to update database selection based on date
+        function updateDatabaseSelection() {
+            const dateSelect = document.getElementById('date');
+            const dbSelect = document.getElementById('database');
+            if (!dateSelect || !dbSelect) return;
+            
+            const selectedDate = dateSelect.value;
+            if (!selectedDate) return;
+
+            // Construct target suffix: _YYYY_MM_DD
+            let suffix = "";
+            try {
+                const parts = selectedDate.split('-');
+                if (parts.length === 3) {
+                    if (parts[0].length === 4) suffix = `_${parts[0]}_${parts[1]}_${parts[2]}`; // YYYY-MM-DD
+                    else suffix = `_${parts[2]}_${parts[1]}_${parts[0]}`; // DD-MM-YYYY
+                }
+            } catch(e) {}
+
+            if (suffix) {
+                for (let i = 0; i < dbSelect.options.length; i++) {
+                    if (dbSelect.options[i].value.endsWith(suffix)) {
+                        dbSelect.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Load available databases on page load
+        async function loadDatabases() {
+            try {
+                const res = await fetch('/api/list_databases');
+                const data = await res.json();
+
+                const dbSelect = document.getElementById('database');
+                dbSelect.innerHTML = '<option value="">Auto-detect</option>';
+
+                if (data.databases) {
+                    data.databases.forEach(db => {
+                        const option = document.createElement('option');
+                        option.value = db.name;
+                        option.textContent = `${db.name} (${db.count} docs)`;
+                        dbSelect.appendChild(option);
+                    });
+                }
+                
+                // After loading databases, try to match with current date
+                updateDatabaseSelection();
+            } catch (err) {
+                console.error('Error loading databases:', err);
+            }
+        }
+
+        function autoSelectToday() {
+            const dateSelect = document.getElementById('date');
+            if (!dateSelect) return;
+            const now = new Date();
+            const today_ddmmyyyy = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear()}`;
+            const today_yyyymmdd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            
+            for (let i = 0; i < dateSelect.options.length; i++) {
+                const val = dateSelect.options[i].value;
+                if (val === today_ddmmyyyy || val === today_yyyymmdd) {
+                    dateSelect.selectedIndex = i;
+                    break;
+                }
+            }
+        }
+
+        // Initialization
+        document.getElementById('date').addEventListener('change', updateDatabaseSelection);
+        
+        window.addEventListener('load', async () => {
+            autoSelectToday();
+            await loadDatabases();
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (!modal.classList.contains('active')) return;
+            if (e.key === 'ArrowLeft') showPrevFrame();
+            if (e.key === 'ArrowRight') showNextFrame();
+            if (e.key === 'Escape') closeModal();
+        });
+
+        async function loadBibs() {
+            const location_id = document.getElementById('location').value;
+            const date = document.getElementById('date').value;
+            const batch_no = document.getElementById('batch').value;
+            const database = document.getElementById('database').value;
+
+            if (!location_id && !database) {
+                alert('Please select a location or database');
+                return;
+            }
+
+            if (!date && !database) {
+                alert('Please select a date');
+                return;
+            }
+
+            if (!batch_no) {
+                alert('Please select a batch number');
+                return;
+            }
+
+            contentArea.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading bibs...</p></div>';
+
+            // Update database info immediately
+            updateDatabaseInfo(location_id, date);
+
+            try {
+                let url = `/api/get_batch_bibs?batch_no=${batch_no}&location_id=${location_id}&date=${date}`;
+                if (database) {
+                    url += `&database=${encodeURIComponent(database)}`;
+                }
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                const bibs = data.bibs || [];
+
+                if (!bibs.length) {
+                    contentArea.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">📭</div>
+              <h3>NO PENDING BIBS</h3>
+              <p>No records with output='N' found for batch ${batch_no}</p>
+            </div>
+          `;
+                    return;
+                }
+
+                contentArea.innerHTML = '';
+                selectedFrames = {};
+                loadedBibsData = bibs;  // Store full data
+
+                bibs.forEach(renderBib);
+
+                const totalFrames = bibs.reduce((sum, b) => sum + b.total_images, 0);
+                document.getElementById('stat-bibs').textContent = bibs.length;
+                document.getElementById('stat-frames').textContent = totalFrames;
+                document.getElementById('stat-selected').textContent = 0;
+                statsEl.style.display = 'flex';
+
+            } catch (err) {
+                console.error('Error:', err);
+                contentArea.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">⚠️</div>
+            <h3>ERROR LOADING DATA</h3>
+            <p>${err.message}</p>
+          </div>
+        `;
+            }
+        }
+
+        function renderBib(bib) {
+            const card = document.createElement('div');
+            card.className = 'bib-card';
+            card.dataset.bibNumber = bib.bib_number;
+            card.dataset.locationId = bib.location_id || '';
+
+            // Group frames by lap
+            const lapGroups = {};
+            bib.frames.forEach(frame => {
+                const lap = frame.lap || 'Unknown';
+                if (!lapGroups[lap]) lapGroups[lap] = [];
+                lapGroups[lap].push(frame);
+            });
+
+            // Custom sort for laps: Start -> Lap_1...Lap_13 -> Finish -> Others
+            const sortedLaps = Object.keys(lapGroups).sort((a, b) => {
+                // Helper to get numeric value or priority
+                const getPriority = (lapName) => {
+                    const lower = lapName.toLowerCase();
+                    if (lower.includes('start')) return -100;
+                    if (lower.includes('finish')) return 1000;
+
+                    // Extract number from Lap_X
+                    const match = lapName.match(/Lap_(\d+)/i);
+                    if (match) return parseInt(match[1]);
+
+                    return 500; // Unknown laps go to end
+                };
+
+                return getPriority(a) - getPriority(b);
+            });
+
+            // Find expected time for each lap
+            const expectedTimesMap = {};
+            if (bib.expected_times) {
+                bib.expected_times.forEach(et => {
+                    expectedTimesMap[et.lap] = et;
+                });
+            }
+
+            const lapsHtml = sortedLaps.map(lap => {
+                const frames = lapGroups[lap];
+                const expectedTime = expectedTimesMap[lap];
+
+                const framesHtml = frames.map(f => {
+                    // Check if frame has time match info
+                    let timeMatchBadge = '';
+                    if (f.time_match) {
+                        const diff = f.time_match.time_diff_sec;
+                        const isClose = f.time_match.is_close_match;
+                        const sign = diff >= 0 ? '+' : '';
+                        const color = isClose ? 'var(--success)' : 'var(--primary)';
+                        timeMatchBadge = `
+                            <div style="
+                                position: absolute;
+                                bottom: 5px;
+                                left: 5px;
+                                background: rgba(0, 0, 0, 0.8);
+                                color: ${color};
+                                padding: 3px 6px;
+                                font-size: 0.65rem;
+                                font-family: var(--font-head);
+                                font-weight: 700;
+                                border: 1px solid ${color};
+                            ">
+                                ${isClose ? '⭐ ' : ''}${sign}${diff}s
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="frame-item" data-frame-id="${f._id}" onclick="openPreview('${f._id}', '${bib.bib_number}', '${lap}', '${f.timestamp}', '${f.camera_num || 'N/A'}', '${f.image_id}')">
+                            <img src="/gridfs_image/${f.image_id}?w=200&location_id=${bib.location_id || ''}&date=${document.getElementById('date').value}&database=${document.getElementById('database').value}" loading="lazy" onerror="this.src='https://via.placeholder.com/200?text=Error'">
+                            <div class="frame-check"></div>
+                            ${timeMatchBadge}
+                        </div>
+                    `;
+                }).join('');
+
+                // Show expected time if available
+                let expectedTimeHtml = '';
+                if (expectedTime) {
+                    expectedTimeHtml = `
+                        <div style="
+                            margin-bottom: 10px;
+                            padding: 8px 12px;
+                            background: rgba(0, 243, 255, 0.05);
+                            border-left: 3px solid var(--primary);
+                            font-size: 0.75rem;
+                            color: var(--text);
+                        ">
+                            <span style="color: var(--text-dim);">Expected Time:</span>
+                            <span style="color: var(--primary); font-weight: 700; margin-left: 8px;">${expectedTime.time}</span>
+                            <span style="color: var(--text-dim); margin-left: 8px;">(${expectedTime.timestamp_ms}ms)</span>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="lap-section">
+                        <div class="lap-header" style="display: flex; align-items: center; gap: 12px;">
+                            <span>${lap} (${frames.length} frames)</span>
+                            <button onclick="skipLap('${bib.bib_number}', '${lap}')" 
+                                style="font-size: 0.6rem; padding: 2px 10px; background: transparent; 
+                                border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 4px; 
+                                cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+                                font-family: var(--font-head); font-weight: 700;"
+                                onmouseover="this.style.background='#ff6b6b'; this.style.color='#000'"
+                                onmouseout="this.style.background='transparent'; this.style.color='#ff6b6b'">
+                                ⊘ SKIP
+                            </button>
+                        </div>
+                        ${expectedTimeHtml}
+                        <div class="frames-grid">${framesHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const hasSelection = selectedFrames[bib.bib_number];
+
+            // Show expected times summary
+            let expectedTimesSummary = '';
+            if (bib.expected_times && bib.expected_times.length > 0) {
+                const timesPreview = bib.expected_times.slice(0, 3).map(et =>
+                    `${et.lap}: ${et.time}`
+                ).join(' | ');
+                const moreCount = bib.expected_times.length > 3 ? ` (+${bib.expected_times.length - 3} more)` : '';
+
+                expectedTimesSummary = `
+                    <div class="info-item">
+                        <div class="info-label">Expected Times</div>
+                        <div class="info-value" style="font-size: 0.75rem; color: var(--success);">
+                            ${timesPreview}${moreCount}
+                        </div>
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <div class="card-header">
+                    <div class="card-info">
+                        <div class="info-item">
+                            <div class="info-label">BIB Number</div>
+                            <div class="info-value">${bib.bib_number}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Roll No</div>
+                            <div class="info-value">${bib.rollno || 'N/A'}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Total Frames</div>
+                            <div class="info-value">${bib.total_images}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Laps</div>
+                            <div class="info-value">${sortedLaps.length}</div>
+                        </div>
+                        ${expectedTimesSummary}
+                    </div>
+                    <div class="badge ${hasSelection ? 'selected' : ''}">
+                        ${hasSelection ? 'Selected' : 'Needs Review'}
+                    </div>
+                </div>
+                
+                <!-- Registration Image Section -->
+                <div class="registration-section" id="reg-section-${bib.bib_number}" style="
+                    padding: 15px;
+                    margin-bottom: 20px;
+                    background: rgba(0, 243, 255, 0.05);
+                    border: 1px solid rgba(0, 243, 255, 0.2);
+                ">
+                    <div style="font-family: var(--font-head); font-size: 0.65rem; font-weight: 700; color: var(--text-dim); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 2px;">
+                        <i class="fas fa-camera"></i> REGISTRATION PHOTO
+                    </div>
+                    <div id="reg-images-${bib.bib_number}" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                        <div style="color: var(--text-dim); font-size: 0.75rem;">Loading...</div>
+                    </div>
+                </div>
+                
+                ${lapsHtml}
+                <div style="text-align:center; margin-top:20px;">
+                    <button class="btn btn-primary" onclick="updateBibToOK('${bib.bib_number}')">
+                        <i class="fas fa-check-circle"></i> UPDATE ALL TO OK
+                    </button>
+                </div>
+            `;
+
+            contentArea.appendChild(card);
+
+            // Load registration image for this bib
+            loadBibRegistrationImage(bib.bib_number, bib.location_id || '');
+        }
+
+        // Convert milliseconds to HH:MM:SS format
+        function msToTime(ms) {
+            if (!ms) return 'N/A';
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function openPreview(frameId, bibNumber, lap, timestamp, camera, imageId) {
+            // Find the bib data from loaded data
+            const bibData = loadedBibsData.find(b => b.bib_number === bibNumber);
+            if (!bibData) {
+                console.error('BIB data not found for:', bibNumber);
+                return;
+            }
+
+            // Build frame array with time_match data from loaded bib
+            currentBibFrames = bibData.frames.map(f => ({
+                frameId: f._id,
+                bibNumber: bibNumber,
+                lap: f.lap,
+                timestamp: f.timestamp,
+                camera: f.camera_num || 'N/A',
+                imageId: f.image_id,
+                time_match: f.time_match || null
+            }));
+
+            // Find current frame index
+            currentFrameIndex = currentBibFrames.findIndex(f => f.frameId === frameId);
+            if (currentFrameIndex === -1) currentFrameIndex = 0;
+
+            // Show the frame
+            showFrame(currentFrameIndex);
+
+            // Fetch registration images once
+            const bibCard = document.querySelector(`[data-bib-number="${bibNumber}"]`);
+            const location_id = bibCard ? bibCard.dataset.locationId || '' : '';
+            loadRegistrationImages(bibNumber, location_id);
+
+            modal.classList.add('active');
+        }
+
+        function showFrame(index) {
+            if (index < 0 || index >= currentBibFrames.length) return;
+
+            currentFrameIndex = index;
+            const frame = currentBibFrames[index];
+            currentPreviewFrame = frame;
+
+            // Update image
+            previewImg.src = `/gridfs_image/${frame.imageId}?location_id=${document.getElementById('location').value}&date=${document.getElementById('date').value}&database=${document.getElementById('database').value}`;
+
+            // Build time match info if available
+            let timeMatchInfo = '';
+            if (frame.time_match) {
+                const tm = frame.time_match;
+                const diffColor = tm.is_close_match ? 'var(--success)' : 'var(--primary)';
+                const sign = tm.time_diff_sec >= 0 ? '+' : '';
+
+                timeMatchInfo = `
+                    <div style="
+                        margin: 15px 0;
+                        padding: 12px;
+                        background: rgba(0, 243, 255, 0.05);
+                        border: 2px solid ${diffColor};
+                    ">
+                        <div style="
+                            font-family: var(--font-head);
+                            font-size: 0.65rem;
+                            color: var(--text-dim);
+                            margin-bottom: 8px;
+                            letter-spacing: 2px;
+                        ">
+                            ${tm.is_close_match ? '⭐ ' : ''}TIME MATCH ANALYSIS
+                        </div>
+                        <div style="margin-bottom: 6px;">
+                            <span style="color: var(--text-dim); font-size: 0.7rem;">Expected Lap:</span>
+                            <span style="color: var(--primary); font-weight: 700; margin-left: 8px;">${tm.expected_lap}</span>
+                        </div>
+                        <div style="margin-bottom: 6px;">
+                            <span style="color: var(--text-dim); font-size: 0.7rem;">Expected Time:</span>
+                            <span style="color: var(--primary); font-weight: 700; margin-left: 8px;">${tm.expected_time}</span>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-dim); font-size: 0.7rem;">Time Difference:</span>
+                            <span style="color: ${diffColor}; font-weight: 700; margin-left: 8px; font-size: 1.1rem;">
+                                ${sign}${tm.time_diff_sec}s
+                            </span>
+                        </div>
+                        ${tm.is_close_match ? `
+                            <div style="
+                                margin-top: 10px;
+                                padding: 8px;
+                                background: rgba(0, 255, 136, 0.1);
+                                border-left: 3px solid var(--success);
+                                font-size: 0.7rem;
+                                color: var(--success);
+                            ">
+                                ✓ Close match (within 5 seconds)
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            // Update info
+            modalInfo.innerHTML = `
+                <div class="modal-info-item">
+                    <div class="modal-info-label">BIB Number</div>
+                    <div class="modal-info-value">${frame.bibNumber}</div>
+                </div>
+                <div class="modal-info-item">
+                    <div class="modal-info-label">Lap</div>
+                    <div class="modal-info-value">${frame.lap}</div>
+                </div>
+                <div class="modal-info-item">
+                    <div class="modal-info-label">Frame</div>
+                    <div class="modal-info-value">${index + 1} / ${currentBibFrames.length}</div>
+                </div>
+                <div class="modal-info-item">
+                    <div class="modal-info-label">Timestamp</div>
+                    <div class="modal-info-value">${msToTime(frame.timestamp)} <span style="color: var(--text-dim); font-size: 0.8em;">(${frame.timestamp}ms)</span></div>
+                </div>
+                <div class="modal-info-item">
+                    <div class="modal-info-label">Camera</div>
+                    <div class="modal-info-value">${frame.camera}</div>
+                </div>
+                ${timeMatchInfo}
+            `;
+
+            // Update navigation buttons
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === currentBibFrames.length - 1;
+        }
+
+        function showPrevFrame() {
+            if (currentFrameIndex > 0) {
+                showFrame(currentFrameIndex - 1);
+            }
+        }
+
+        function showNextFrame() {
+            if (currentFrameIndex < currentBibFrames.length - 1) {
+                showFrame(currentFrameIndex + 1);
+            }
+        }
+
+        async function loadBibRegistrationImage(bibNumber, location_id) {
+            const regContainer = document.getElementById(`reg-images-${bibNumber}`);
+
+            if (!regContainer) {
+                console.warn('Registration container not found for bib:', bibNumber);
+                return;
+            }
+
+            // Get date from dropdown
+            let date = document.getElementById('date').value;
+            if (!date || date === '') {
+                regContainer.innerHTML = '<div style="color: var(--alert); font-size: 0.75rem;"><i class="fas fa-exclamation-triangle"></i> No date selected</div>';
+                return;
+            }
+
+            if (!location_id) {
+                regContainer.innerHTML = '<div style="color: var(--alert); font-size: 0.75rem;"><i class="fas fa-exclamation-triangle"></i> No location ID</div>';
+                return;
+            }
+
+            try {
+                const url = `/api/get_registration_images?bib_number=${bibNumber}&location_id=${location_id}&date=${date}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.images && data.images.length > 0) {
+                    regContainer.innerHTML = data.images.map(imgPath => `
+                        <img src="${imgPath}" 
+                             style="max-width:150px; max-height:150px; object-fit:cover; border:2px solid var(--border); cursor:pointer;"
+                             onclick="window.open('${imgPath}', '_blank')"
+                             onerror="this.style.display='none'"
+                             alt="Registration photo"
+                             title="Click to view full size">
+                    `).join('');
+                } else {
+                    regContainer.innerHTML = '<div style="color: var(--alert); font-size: 0.75rem;"><i class="fas fa-camera"></i> No registration photo found</div>';
+                }
+
+            } catch (err) {
+                console.error('Error loading registration image for bib card:', err);
+                regContainer.innerHTML = '<div style="color: var(--alert); font-size: 0.75rem;"><i class="fas fa-exclamation-triangle"></i> Error loading photo</div>';
+            }
+        }
+
+        async function loadRegistrationImages(bibNumber, location_id) {
+            const regSection = document.getElementById('reg-images-section');
+            const regContainer = document.getElementById('reg-images-container');
+
+            // Get date from dropdown
+            let date = document.getElementById('date').value;
+            if (!date || date === '') {
+                console.warn('No date selected');
+                regSection.style.display = 'none';
+                return;
+            }
+
+            console.log('Loading reg images:', { bibNumber, location_id, date });
+
+            if (!location_id) {
+                console.warn('No location_id provided');
+                regSection.style.display = 'none';
+                return;
+            }
+
+            try {
+                const url = `/api/get_registration_images?bib_number=${bibNumber}&location_id=${location_id}&date=${date}`;
+                console.log('Fetching:', url);
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                console.log('Registration images response:', data);
+
+                if (data.images && data.images.length > 0) {
+                    regContainer.innerHTML = ''; // Clear container
+
+                    data.images.forEach((imgPath) => {
+                        // Create wrapper
+                        const wrap = document.createElement('div');
+                        wrap.className = 'image-zoom-container';
+                        wrap.style.margin = '5px';
+                        wrap.style.display = 'inline-block';
+
+                        // Create image
+                        const img = document.createElement('img');
+                        img.src = imgPath;
+                        img.style.width = '250px';
+                        img.style.height = '250px';
+                        img.style.objectFit = 'cover';
+                        img.style.border = '2px solid var(--border)';
+                        img.style.cursor = 'crosshair';
+                        img.alt = 'Registration photo';
+                        img.title = 'Hover to zoom (2.5x)';
+
+                        // Create lens
+                        const lens = document.createElement('div');
+                        lens.className = 'magnifier-lens';
+                        // adjust lens size for smaller image
+                        lens.style.width = '200px';
+                        lens.style.height = '200px';
+
+                        wrap.appendChild(img);
+                        wrap.appendChild(lens);
+                        regContainer.appendChild(wrap);
+
+                        // Apply zoom @ 2.5x
+                        // bindZoom will be available when this runs
+                        try {
+                            bindZoom(wrap, img, lens, 2.5);
+                        } catch (e) {
+                            console.error('Error binding zoom:', e);
+                        }
+                    });
+
+                    regSection.style.display = 'block';
+                    console.log('Registration images displayed');
+                } else {
+                    // Show placeholder message when no registration images found
+                    console.warn('No registration images found');
+                    regContainer.innerHTML = `
+                        <div style="
+                            width: 100%;
+                            padding: 20px;
+                            text-align: center;
+                            background: rgba(255, 68, 68, 0.05);
+                            border: 2px dashed rgba(255, 68, 68, 0.3);
+                            color: var(--text-dim);
+                        ">
+                            <div style="font-size: 32px; margin-bottom: 8px;">📷</div>
+                            <div style="font-family: var(--font-head); font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;">NO REGISTRATION IMAGES FOUND</div>
+                            <div style="font-size: 0.65rem; margin-top: 4px; opacity: 0.7;">BIB: ${bibNumber}</div>
+                        </div>
+                    `;
+                    regSection.style.display = 'block';
+                }
+
+            } catch (err) {
+                console.error('Error loading registration images:', err);
+                // Show error message when API call fails
+                regContainer.innerHTML = `
+                    <div style="
+                        width: 100%;
+                        padding: 20px;
+                        text-align: center;
+                        background: rgba(255, 68, 68, 0.05);
+                        border: 2px dashed rgba(255, 68, 68, 0.3);
+                        color: var(--text-dim);
+                    ">
+                        <div style="font-size: 32px; margin-bottom: 8px;">⚠️</div>
+                        <div style="font-family: var(--font-head); font-size: 0.7rem; font-weight: 700; letter-spacing: 2px;">FAILED TO LOAD REGISTRATION IMAGES</div>
+                        <div style="font-size: 0.65rem; margin-top: 4px; opacity: 0.7;">${err.message}</div>
+                    </div>
+                `;
+                regSection.style.display = 'block';
+            }
+        }
+
+        async function updateBibToOK(bibNumber) {
+            const batch_no = document.getElementById('batch').value;
+            const location_id = document.getElementById('location').value;
+            const date = document.getElementById('date').value;
+            const database = document.getElementById('database').value;
+            const btn = document.querySelector(`button[onclick="updateBibToOK('${bibNumber}')"]`);
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Updating...';
+            }
+
+            try {
+                const res = await fetch('/api/update_bib_output', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        bib_number: bibNumber,
+                        batch_no: batch_no,
+                        location_id: location_id,
+                        date: date,
+                        database: database
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    const laps = (data.selected_laps || []).join(', ');
+                    const remaining = data.remaining_count || 0;
+
+                    console.log(`[OK] Updated ${data.modified_count} frames for bib ${bibNumber} to output='OK' (laps: ${laps}). ${remaining} frames remaining.`);
+
+                    if (remaining === 0) {
+                        // All laps processed — remove card from UI
+                        const bibCard = document.querySelector(`[data-bib-number="${bibNumber}"]`);
+                        if (bibCard) {
+                            bibCard.style.transition = 'opacity 0.3s ease';
+                            bibCard.style.opacity = '0';
+                            setTimeout(() => {
+                                bibCard.remove();
+
+                                // Update stats
+                                const remainingBibs = document.querySelectorAll('.bib-card').length;
+                                document.getElementById('stat-bibs').textContent = remainingBibs;
+
+                                if (remainingBibs === 0) {
+                                    contentArea.innerHTML = `
+                                        <div class="empty-state">
+                                            <div class="empty-state-icon">🎉</div>
+                                            <h3>ALL BIBS PROCESSED!</h3>
+                                            <p>All bibs have been reviewed and updated.</p>
+                                        </div>
+                                    `;
+                                }
+                            }, 300);
+                        }
+                    } else {
+                        // Some laps still have unprocessed frames — keep card, show message
+                        alert(`BIB ${bibNumber}: Updated ${data.modified_count} frames in laps [${laps}] to OK.\n\n⚠️ ${remaining} frames remain in other laps where no frame was selected. Please select frames in those laps first.`);
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fas fa-check-circle"></i> UPDATE ALL TO OK';
+                        }
+                    }
+                } else {
+                    // No selections found — show error
+                    alert(data.error || 'Failed to update. Please select at least one frame first.');
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-check-circle"></i> UPDATE ALL TO OK';
+                    }
+                }
+
+            } catch (err) {
+                console.error('Error updating bib:', err);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '❌ Error';
+                }
+            }
+        }
+
+        async function removeUnselectedFrames(bibNumber) {
+            // Check if there's a selected frame first
+            if (!selectedFrames[bibNumber]) {
+                alert(`Please select a frame for BIB ${bibNumber} first before removing unselected frames!`);
+                return;
+            }
+
+            if (!confirm(`Remove all unselected frames for BIB ${bibNumber}?\n\nThis will mark all unselected frames as 'no matched frame'. This action cannot be undone!`)) {
+                return;
+            }
+
+            const batch_no = document.getElementById('batch').value;
+            const location_id = document.getElementById('location').value;
+            const date = document.getElementById('date').value;
+            const database = document.getElementById('database').value;
+
+            try {
+                const res = await fetch('/api/remove_unselected_frames', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        bib_number: bibNumber,
+                        batch_no: batch_no,
+                        location_id: location_id,
+                        date: date,
+                        database: database
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    console.log(`[OK] Deleted ${data.deleted_count} unselected frames for bib ${bibNumber}`);
+
+                    // Remove this bib card from UI
+                    const bibCard = document.querySelector(`[data-bib-number="${bibNumber}"]`);
+                    if (bibCard) {
+                        bibCard.style.transition = 'opacity 0.3s ease';
+                        bibCard.style.opacity = '0';
+                        setTimeout(() => {
+                            bibCard.remove();
+
+                            // Update stats
+                            const remainingBibs = document.querySelectorAll('.bib-card').length;
+                            document.getElementById('stat-bibs').textContent = remainingBibs;
+
+                            if (remainingBibs === 0) {
+                                contentArea.innerHTML = `
+                                    <div class="empty-state">
+                                        <div class="empty-state-icon">🎉</div>
+                                        <h3>ALL BIBS PROCESSED!</h3>
+                                        <p>All bibs have been reviewed and updated.</p>
+                                    </div>
+                                `;
+                            }
+                        }, 300);
+                    }
+
+                    alert(`Successfully deleted ${data.deleted_count} unselected frames!\n\nBIB ${bibNumber} now has only the selected frame.`);
+                } else {
+                    alert('Failed to remove frames: ' + (data.error || 'Unknown error'));
+                }
+
+            } catch (err) {
+                console.error('Error:', err);
+                alert('Error removing frames: ' + err.message);
+            }
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            currentPreviewFrame = null;
+        }
+
+        confirmBtn.onclick = async function () {
+            if (!currentPreviewFrame) return;
+
+            const { frameId, bibNumber, lap } = currentPreviewFrame;
+
+            try {
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Updating...';
+
+                const res = await fetch('/api/update_frame_output', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        frame_id: frameId,
+                        location_id: document.getElementById('location').value,
+                        date: document.getElementById('date').value,
+                        database: document.getElementById('database').value
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    // Update selection
+                    selectedFrames[bibNumber] = frameId;
+
+                    // Update UI - deselect previous for this bib
+                    document.querySelectorAll(`[data-bib-number="${bibNumber}"] .frame-item`).forEach(el => {
+                        el.classList.remove('selected');
+                    });
+
+                    // Select new frame
+                    const frameElement = document.querySelector(`[data-frame-id="${frameId}"]`);
+                    if (frameElement) {
+                        frameElement.classList.add('selected');
+                    }
+
+                    // Update badge
+                    const badge = document.querySelector(`[data-bib-number="${bibNumber}"] .badge`);
+                    if (badge) {
+                        badge.classList.add('selected');
+                        badge.textContent = 'Selected';
+                    }
+
+                    // Update stats
+                    document.getElementById('stat-selected').textContent = Object.keys(selectedFrames).length;
+
+                    console.log(`[OK] Updated frame ${frameId} to output='M'`);
+
+                    // Automatically remove unselected frames FOR THIS LAP ONLY
+                    confirmBtn.textContent = 'Removing unselected...';
+                    await autoRemoveUnselectedFrames(bibNumber, lap);
+
+                    closeModal();
+                } else {
+                    alert('Failed to update: ' + (data.error || 'Unknown error'));
+                }
+
+            } catch (err) {
+                console.error('Error:', err);
+                alert('Error updating frame: ' + err.message);
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = '✓ Confirm Selection';
+            }
+        };
+
+        async function autoRemoveUnselectedFrames(bibNumber, lap = null) {
+            const batch_no = document.getElementById('batch').value;
+            const location_id = document.getElementById('location').value;
+            const date = document.getElementById('date').value;
+            const database = document.getElementById('database').value;
+
+            try {
+                const body = {
+                    bib_number: bibNumber,
+                    batch_no: batch_no,
+                    location_id: location_id,
+                    date: date,
+                    database: database
+                };
+
+                // If a specific lap is provided, only remove for that lap
+                if (lap) {
+                    body.lap = lap;
+                    console.log(`[INFO] Auto-removing unselected frames for BIB ${bibNumber}, Lap: ${lap}`);
+                } else {
+                    console.log(`[WARN] Auto-removing ALL unselected frames for BIB ${bibNumber}`);
+                }
+
+                const res = await fetch('/api/remove_unselected_frames', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    console.log(`[OK] Auto-deleted ${data.deleted_count} unselected frames for bib ${bibNumber} (Lap: ${lap || 'ALL'})`);
+
+                    // Remove this bib card from UI ONLY if we deleted everything (no lap specified)
+                    // If we only deleted for a specific lap, we keep the card so user can do other laps
+                    if (!lap) {
+                        const bibCard = document.querySelector(`[data-bib-number="${bibNumber}"]`);
+                        if (bibCard) {
+                            bibCard.style.transition = 'opacity 0.5s ease';
+                            bibCard.style.opacity = '0';
+                            setTimeout(() => {
+                                bibCard.remove();
+
+                                // Update stats
+                                const remainingBibs = document.querySelectorAll('.bib-card').length;
+                                document.getElementById('stat-bibs').textContent = remainingBibs;
+
+                                if (remainingBibs === 0) {
+                                    contentArea.innerHTML = `
+                                        <div class="empty-state">
+                                            <div class="empty-state-icon">🎉</div>
+                                            <h3>ALL BIBS PROCESSED!</h3>
+                                            <p>All bibs have been reviewed and updated.</p>
+                                        </div>
+                                    `;
+                                }
+                            }, 500);
+                        }
+                    } else {
+                        // If we only processed one lap, maybe update UI to show that lap is done?
+                        // For now, we just refresh the deleted frames visually
+                        // We could hide the deleted frames from the grid
+                        const bibCard = document.querySelector(`[data-bib-number="${bibNumber}"]`);
+                        if (bibCard) {
+                            // Find the lap section
+                            const lapHeaders = Array.from(bibCard.querySelectorAll('.lap-header'));
+                            const targetHeader = lapHeaders.find(h => h.textContent.includes(lap));
+                            if (targetHeader) {
+                                const lapSection = targetHeader.parentElement;
+                                const frameItems = lapSection.querySelectorAll('.frame-item');
+                                let selectedCount = 0;
+                                frameItems.forEach(item => {
+                                    // Remove items that are NOT selected
+                                    if (!item.classList.contains('selected')) {
+                                        item.remove();
+                                    } else {
+                                        selectedCount++;
+                                    }
+                                });
+                                // Update header count
+                                targetHeader.textContent = `${lap} (${selectedCount} frame${selectedCount !== 1 ? 's' : ''})`;
+                            }
+                        }
+                    }
+                } else {
+                    console.warn('Failed to auto-remove unselected frames:', data.error);
+                }
+            } catch (err) {
+                console.error('Error auto-removing frames:', err);
+            }
+        }
+
+        async function skipLap(bibNumber, lap) {
+            if (!confirm(`Are you sure you want to skip ${lap} for BIB ${bibNumber}?\nThis will mark all pending frames for this lap as 'no matched frame'.`)) {
+                return;
+            }
+
+            const batch_no = document.getElementById('batch').value;
+            const location_id = document.getElementById('location').value;
+            const date = document.getElementById('date').value;
+            const database = document.getElementById('database').value;
+
+            const btn = document.querySelector(`button[onclick="skipLap('${bibNumber}', '${lap}')"]`);
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '⏳ SKIPPING...';
+            }
+
+            try {
+                const res = await fetch('/api/remove_unselected_frames', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        bib_number: bibNumber,
+                        batch_no: batch_no,
+                        location_id: location_id,
+                        date: date,
+                        database: database,
+                        lap: lap
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    console.log(`[OK] Skipped lap ${lap} for bib ${bibNumber}. Deleted ${data.deleted_count} frames.`);
+                    
+                    // Update UI
+                    const bibCard = document.querySelector(`[data-bib-number="${bibNumber}"]`);
+                    if (bibCard) {
+                        const lapHeaders = Array.from(bibCard.querySelectorAll('.lap-header'));
+                        const targetHeader = lapHeaders.find(h => h.textContent.includes(lap));
+                        if (targetHeader) {
+                            const lapSection = targetHeader.closest('.lap-section');
+                            if (lapSection) {
+                                lapSection.style.transition = 'opacity 0.5s ease';
+                                lapSection.style.opacity = '0';
+                                setTimeout(() => {
+                                    lapSection.remove();
+                                    
+                                    // Check if any laps are left
+                                    const remainingLaps = bibCard.querySelectorAll('.lap-section');
+                                    if (remainingLaps.length === 0) {
+                                        // Remove the whole card
+                                        bibCard.style.transition = 'opacity 0.5s ease';
+                                        bibCard.style.opacity = '0';
+                                        setTimeout(() => {
+                                            bibCard.remove();
+                                            const remainingBibs = document.querySelectorAll('.bib-card').length;
+                                            document.getElementById('stat-bibs').textContent = remainingBibs;
+                                            if (remainingBibs === 0) {
+                                                contentArea.innerHTML = `
+                                                    <div class="empty-state">
+                                                        <div class="empty-state-icon">🎉</div>
+                                                        <h3>ALL BIBS PROCESSED!</h3>
+                                                        <p>All bibs have been reviewed and updated.</p>
+                                                    </div>
+                                                `;
+                                            }
+                                        }, 500);
+                                    }
+                                }, 500);
+                            }
+                        }
+                    }
+                } else {
+                    alert('Failed to skip lap: ' + (data.error || 'Unknown error'));
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.innerHTML = '⊘ SKIP';
+                    }
+                }
+            } catch (err) {
+                console.error('Error skipping lap:', err);
+                alert('Error skipping lap: ' + err.message);
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '⊘ SKIP';
+                }
+            }
+        }
+        // Zoom Effect Logic
+        // Zoom Effect Logic
+        function bindZoom(container, img, lens, zoomLevel) {
+            container.addEventListener('mouseenter', () => {
+                // Only show if there is an image
+                if (!img.src || img.src === '') return;
+
+                lens.style.display = 'block';
+                lens.style.backgroundImage = `url('${img.src}')`;
+
+                const width = img.width;
+                const height = img.height;
+                lens.style.backgroundSize = `${width * zoomLevel}px ${height * zoomLevel}px`;
+            });
+
+            container.addEventListener('mouseleave', () => {
+                lens.style.display = 'none';
+            });
+
+            container.addEventListener('mousemove', (e) => {
+                if (lens.style.display === 'none') return;
+
+                // Get cursor position relative to the image
+                const rect = img.getBoundingClientRect();
+                let x = e.clientX - rect.left;
+                let y = e.clientY - rect.top;
+
+                const lensW = lens.offsetWidth;
+                const lensH = lens.offsetHeight;
+
+                // Position relative to the container
+                lens.style.left = `${x - lensW / 2}px`;
+                lens.style.top = `${y - lensH / 2}px`;
+
+                const bgX = -(x * zoomLevel - lensW / 2);
+                const bgY = -(y * zoomLevel - lensH / 2);
+
+                lens.style.backgroundPosition = `${bgX}px ${bgY}px`;
+            });
+        }
+
+        // Apply zoom to main preview (2.5x)
+        bindZoom(zoomContainer, previewImg, magnifierLens, 2.5);
+    </script>
+    <!-- Shared Theme JS -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+
+</html>

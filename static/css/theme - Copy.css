@@ -1,0 +1,515 @@
+/* ==========================================================================
+   Shared Light Theme - Maya Blue & Vivid Cerulean
+   Apply to all pages for consistent theming
+   ========================================================================== */
+
+/* Delete Output F Button - Glowing Light Red Effect */
+#outputFNavBtn {
+    background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+    color: #fff;
+    border: 2px solid #ff4757;
+    box-shadow: 0 0 10px rgba(255, 71, 87, 0.5),
+                0 0 20px rgba(255, 71, 87, 0.3),
+                0 0 30px rgba(255, 71, 87, 0.2);
+    animation: glow-red 2s ease-in-out infinite alternate;
+}
+#outputFNavBtn:hover {
+    background: linear-gradient(135deg, #ff4757 0%, #ff3344 100%);
+    box-shadow: 0 0 15px rgba(255, 71, 87, 0.7),
+                0 0 30px rgba(255, 71, 87, 0.5),
+                0 0 45px rgba(255, 71, 87, 0.3);
+    transform: translateY(-2px);
+}
+#outputFNavBtn i {
+    color: #fff;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+}
+@keyframes glow-red {
+    from {
+        box-shadow: 0 0 10px rgba(255, 107, 107, 0.5),
+                    0 0 20px rgba(255, 71, 87, 0.3),
+                    0 0 30px rgba(255, 71, 87, 0.2);
+    }
+    to {
+        box-shadow: 0 0 20px rgba(255, 107, 107, 0.7),
+                    0 0 40px rgba(255, 71, 87, 0.5),
+                    0 0 60px rgba(255, 71, 87, 0.3);
+    }
+}
+
+/* Theme Toggle Button - Highlight opposite mode */
+/* In Light Mode: Highlight Dark Mode option (dark styling) */
+body.light-theme .theme-toggle-btn,
+body.light-theme #themeToggleBtn {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%) !important;
+    color: #fff !important;
+    border: 2px solid #333 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+body.light-theme .theme-toggle-btn:hover,
+body.light-theme #themeToggleBtn:hover {
+    background: linear-gradient(135deg, #252542 0%, #1e2a4a 100%) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+}
+body.light-theme .theme-toggle-btn i,
+body.light-theme #themeToggleBtn i {
+    color: #ffc107 !important;
+}
+
+/* In Dark Mode: Highlight Light Mode option (light styling) */
+body:not(.light-theme) .theme-toggle-btn,
+body:not(.light-theme) #themeToggleBtn {
+    background: linear-gradient(135deg, #e8f4fc 0%, #ffffff 100%) !important;
+    color: #333 !important;
+    border: 2px solid #73c2fb !important;
+    box-shadow: 0 2px 8px rgba(115, 194, 251, 0.3) !important;
+}
+body:not(.light-theme) .theme-toggle-btn:hover,
+body:not(.light-theme) #themeToggleBtn:hover {
+    background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 100%) !important;
+    box-shadow: 0 4px 12px rgba(115, 194, 251, 0.4) !important;
+}
+body:not(.light-theme) .theme-toggle-btn i,
+body:not(.light-theme) #themeToggleBtn i {
+    color: #0197f6 !important;
+}
+
+/* Light Theme Variables */
+body.light-theme {
+    --bg-dark: #E8EAE7;
+    --bg-card: rgba(255, 255, 255, 0.82);
+    --bg-input: rgba(232, 234, 231, 0.6);
+    --border: rgba(149, 158, 201, 0.35);
+    --text: #28264B;
+    --text-dim: #4E5174;
+    --primary: #A40D33;
+    --accent: #d4163f;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #A40D33;
+}
+
+/* Base Styles */
+body.light-theme {
+    background: #E8EAE7;
+    color: var(--text);
+}
+
+/* Typography */
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme h4,
+body.light-theme h5,
+body.light-theme h6 {
+    color: var(--text);
+}
+
+body.light-theme p,
+body.light-theme span,
+body.light-theme label {
+    color: var(--text);
+}
+
+body.light-theme .text-muted,
+body.light-theme .text-dim {
+    color: var(--text-dim);
+}
+
+/* Header */
+body.light-theme .header,
+body.light-theme header {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 2px 16px rgba(40,38,75,0.08);
+}
+
+/* Navigation */
+body.light-theme .nav-btn,
+body.light-theme .nav-link {
+    color: rgba(255,255,255,0.5);
+}
+
+body.light-theme .nav-btn:hover,
+body.light-theme .nav-link:hover {
+    background: rgba(164, 13, 51, 0.15);
+    color: #ffffff;
+}
+
+body.light-theme .nav-btn.active,
+body.light-theme .nav-link.active {
+    color: #ffffff;
+    border-left: 3px solid #A40D33;
+    background: rgba(164, 13, 51, 0.2);
+}
+
+/* Sidebar */
+body.light-theme .sidebar {
+    background: linear-gradient(170deg, #1a1839 0%, #28264B 50%, #363360 100%);
+    border-right: none;
+}
+
+/* Cards */
+body.light-theme .card,
+body.light-theme .card-panel,
+body.light-theme .panel {
+    background: rgba(255,255,255,0.78);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(149,158,201,0.3);
+    border-radius: 14px;
+    box-shadow: 0 2px 16px rgba(40,38,75,0.05);
+}
+body.light-theme .card-header {
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border);
+}
+
+/* Forms & Inputs */
+body.light-theme input[type="text"],
+body.light-theme input[type="number"],
+body.light-theme input[type="email"],
+body.light-theme input[type="password"],
+body.light-theme input[type="date"],
+body.light-theme input[type="time"],
+body.light-theme select,
+body.light-theme textarea,
+body.light-theme .form-control,
+body.light-theme .tech-input,
+body.light-theme .filter-input,
+body.light-theme .filter-select {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+body.light-theme input:focus,
+body.light-theme select:focus,
+body.light-theme textarea:focus,
+body.light-theme .form-control:focus,
+body.light-theme .tech-input:focus,
+body.light-theme .filter-input:focus,
+body.light-theme .filter-select:focus {
+    border-color: #A40D33;
+    box-shadow: 0 0 0 3px rgba(164, 13, 51, 0.12);
+    outline: none;
+}
+
+/* Buttons */
+body.light-theme .btn,
+body.light-theme .btn-neon,
+body.light-theme .btn-primary {
+    background: var(--primary);
+    color: #000;
+    border: none;
+}
+
+body.light-theme .btn:hover,
+body.light-theme .btn-neon:hover,
+body.light-theme .btn-primary:hover {
+    background: var(--accent);
+    box-shadow: 0 6px 24px rgba(164, 13, 51, 0.3);
+    transform: translateY(-2px);
+}
+
+body.light-theme .btn-secondary {
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+body.light-theme .btn-secondary:hover {
+    background: rgba(164, 13, 51, 0.06);
+    border-color: var(--primary);
+}
+
+body.light-theme .btn-success {
+    background: var(--success);
+    color: #000;
+}
+
+body.light-theme .btn-danger {
+    background: var(--danger);
+    color: #fff;
+}
+
+body.light-theme .btn-warning {
+    background: var(--warning);
+    color: #000;
+}
+
+/* Theme Toggle Button */
+body.light-theme .theme-toggle {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+body.light-theme .theme-toggle:hover {
+    background: rgba(164, 13, 51, 0.06);
+    border-color: var(--primary);
+}
+
+/* Tables */
+body.light-theme table,
+body.light-theme .table,
+body.light-theme .stats-table {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+}
+
+body.light-theme th,
+body.light-theme .table th,
+body.light-theme .stats-table th {
+    background: var(--bg-input);
+    color: var(--text);
+    border-bottom: 2px solid var(--primary);
+}
+
+body.light-theme td,
+body.light-theme .table td,
+body.light-theme .stats-table td {
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+}
+
+body.light-theme tr:hover,
+body.light-theme .table tr:hover,
+body.light-theme .stats-table tr:hover {
+    background: rgba(164, 13, 51, 0.04);
+}
+
+/* Lists & Containers */
+body.light-theme .list-group,
+body.light-theme .list-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+}
+
+body.light-theme .list-group-item,
+body.light-theme .list-item {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+}
+
+body.light-theme .list-group-item:hover,
+body.light-theme .list-item:hover {
+    background: rgba(164, 13, 51, 0.04);
+}
+
+/* Modals */
+body.light-theme .modal-content,
+body.light-theme .modal-dialog {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+}
+
+body.light-theme .modal-header {
+    background: var(--bg-input);
+    border-bottom: 1px solid var(--border);
+}
+
+body.light-theme .modal-footer {
+    background: var(--bg-input);
+    border-top: 1px solid var(--border);
+}
+
+/* Dropdowns */
+body.light-theme .dropdown-menu {
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(149,158,201,0.3);
+    border-radius: 10px;
+    box-shadow: 0 8px 32px rgba(40, 38, 75, 0.12);
+}
+
+body.light-theme .dropdown-item {
+    color: var(--text);
+}
+
+body.light-theme .dropdown-item:hover {
+    background: rgba(164, 13, 51, 0.06);
+    color: var(--primary);
+}
+
+/* Progress Bars */
+body.light-theme .progress,
+body.light-theme .progress-bar-container {
+    background: var(--bg-input);
+}
+
+body.light-theme .progress-fill,
+body.light-theme .progress-bar-fill {
+    background: linear-gradient(90deg, #A40D33, #c41040, #d4163f);
+}
+
+/* Status & Alerts */
+body.light-theme .status-banner,
+body.light-theme .alert {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+body.light-theme .status-banner.success,
+body.light-theme .alert-success {
+    background: rgba(0, 230, 118, 0.1);
+    border-color: rgba(0, 230, 118, 0.3);
+    color: var(--success);
+}
+
+body.light-theme .status-banner.error,
+body.light-theme .alert-danger {
+    background: rgba(255, 23, 68, 0.1);
+    border-color: rgba(255, 23, 68, 0.3);
+    color: var(--danger);
+}
+
+body.light-theme .status-banner.warning,
+body.light-theme .alert-warning {
+    background: rgba(255, 193, 7, 0.1);
+    border-color: rgba(255, 193, 7, 0.3);
+    color: var(--warning);
+}
+
+body.light-theme .status-banner.info,
+body.light-theme .alert-info {
+    background: rgba(149, 158, 201, 0.1);
+    border-color: #959EC9;
+    color: #4E5174;
+}
+
+/* Links */
+body.light-theme a,
+body.light-theme .link {
+    color: var(--accent);
+}
+
+body.light-theme a:hover,
+body.light-theme .link:hover {
+    color: var(--primary);
+}
+
+body.light-theme .back-btn {
+    color: var(--text);
+}
+
+body.light-theme .back-btn:hover {
+    background: rgba(164, 13, 51, 0.05);
+    color: var(--primary);
+}
+
+/* Scrollbars */
+body.light-theme ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+body.light-theme ::-webkit-scrollbar-track {
+    background: var(--bg-input);
+}
+
+body.light-theme ::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 4px;
+}
+
+body.light-theme ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* Special Elements */
+body.light-theme .detected-laps {
+    color: var(--success);
+    text-shadow: 0 0 8px rgba(0, 230, 118, 0.3);
+}
+
+body.light-theme .percentage-badge {
+    background: rgba(255, 45, 117, 0.1);
+    color: var(--danger);
+    border: 1px solid rgba(255, 45, 117, 0.3);
+}
+
+body.light-theme .loading-overlay {
+    background: rgba(232, 234, 231, 0.85);
+    backdrop-filter: blur(8px);
+}
+
+/* Image Containers */
+body.light-theme .img-container,
+body.light-theme .image-viewer {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+}
+
+/* Tabs */
+body.light-theme .nav-tabs {
+    border-bottom: 1px solid var(--border);
+}
+
+body.light-theme .nav-tabs .nav-link {
+    color: var(--text-dim);
+}
+
+body.light-theme .nav-tabs .nav-link:hover {
+    color: var(--primary);
+    border-color: transparent;
+}
+
+body.light-theme .nav-tabs .nav-link.active {
+    color: var(--primary);
+    background: var(--bg-card);
+    border-color: var(--border) var(--border) var(--bg-card);
+}
+
+/* Pagination */
+body.light-theme .pagination .page-link {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+body.light-theme .pagination .page-link:hover {
+    background: rgba(164, 13, 51, 0.06);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+body.light-theme .pagination .page-item.active .page-link {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #000;
+}
+
+/* Badges */
+body.light-theme .badge {
+    background: var(--bg-input);
+    color: var(--text);
+}
+
+body.light-theme .badge-primary {
+    background: var(--primary);
+    color: #000;
+}
+
+body.light-theme .badge-success {
+    background: var(--success);
+    color: #000;
+}
+
+body.light-theme .badge-danger {
+    background: var(--danger);
+    color: #fff;
+}
+
+body.light-theme .badge-warning {
+    background: var(--warning);
+    color: #000;
+}
+
+/* Tooltips */
+body.light-theme .tooltip-inner {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text);
+}

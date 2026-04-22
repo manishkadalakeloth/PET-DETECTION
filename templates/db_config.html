@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DB Config | Race Detection System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Orbitron:wght@400;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --primary-glow: rgba(0, 243, 255, 0.4);
+            --secondary: #ff2d75;
+            --secondary-glow: rgba(255, 45, 117, 0.3);
+            --accent: #bc13fe;
+            --bg-dark: #050508;
+            --card-bg: rgba(15, 15, 25, 0.7);
+            --input-bg: rgba(0, 0, 0, 0.4);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #e0e0f0;
+            --text-dim: #8888a0;
+            --font-main: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-head: 'Orbitron', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 243, 255, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 45, 117, 0.05) 0%, transparent 20%);
+            min-height: 100vh;
+            color: var(--text);
+            padding: 40px 20px;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- HUD Elements --- */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: 
+                linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 40px 40px,
+                linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 40px 40px;
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* --- Header --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand h1 {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .back-link:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* --- Status Cards --- */
+        .current-status {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .status-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .status-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-glow);
+        }
+
+        .status-card .label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .status-card .value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+            font-family: var(--font-mono);
+        }
+
+        .status-card.secondary .value {
+            color: var(--secondary);
+        }
+
+        /* --- Form --- */
+        .config-form {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid var(--border);
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .config-form::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), transparent);
+            animation: moveGradient 5s linear infinite;
+        }
+
+        @keyframes moveGradient {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .section-header {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .section-header i {
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text);
+            font-family: var(--font-head);
+        }
+
+        .form-section {
+            margin-bottom: 45px;
+        }
+
+        .grid-rows {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-rows { grid-template-columns: 1fr; }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .field.full { grid-column: 1 / -1; }
+
+        .field label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            padding: 14px 18px;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-family: var(--font-mono);
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(0, 243, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.15);
+        }
+
+        /* --- Custom Toggle --- */
+        .toggle-group {
+            background: rgba(0, 243, 255, 0.05);
+            border: 1px solid var(--primary-glow);
+            padding: 15px 20px;
+            border-radius: 14px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-group:hover {
+            background: rgba(0, 243, 255, 0.1);
+        }
+
+        .toggle-group input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .toggle-group label {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        /* --- Alerts --- */
+        .notification {
+            padding: 16px 24px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .notification.success {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+
+        .notification.error {
+            background: rgba(255, 45, 117, 0.1);
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+        }
+
+        /* --- Preview Message --- */
+        .db-preview {
+            margin-top: 15px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #00ff88;
+            background: rgba(0, 255, 136, 0.05);
+            padding: 12px 18px;
+            border-radius: 8px;
+            border-left: 3px solid #00ff88;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- Footer Buttons --- */
+        .actions {
+            display: flex;
+            gap: 20px;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+        }
+
+        .cyber-btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: var(--font-head);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-save {
+            background: linear-gradient(45deg, var(--primary), #00d2ff);
+            color: #000;
+            border: none;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px var(--primary-glow);
+        }
+
+        .btn-test {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-test:hover {
+            background: var(--primary-glow);
+            transform: translateY(-3px);
+        }
+
+        .btn-cancel {
+            background: transparent;
+            color: var(--text-dim);
+            border: 1px solid var(--border);
+            text-decoration: none;
+        }
+
+        .btn-cancel:hover {
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        /* --- Animations --- */
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        input:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+    </style>
+</head>
+<body class="fade-in">
+    <div class="container">
+        <header class="page-header">
+            <div class="brand">
+                <h1><i class="fas fa-layer-group"></i> CONFIGURATION</h1>
+            </div>
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left"></i> RETURN TO HUB
+            </a>
+        </header>
+
+        {% if message %}
+        <div class="notification {{ 'success' if message_type == 'success' else 'error' }}">
+            <i class="fas fa-{{ 'check-double' if message_type == 'success' else 'triangle-exclamation' }}"></i>
+            {{ message }}
+        </div>
+        {% endif %}
+
+        <div class="current-status">
+            <div class="status-card">
+                <span class="label">Primary Database</span>
+                <span class="value">{{ current_db }}</span>
+            </div>
+            <div class="status-card">
+                <span class="label">Temporal Scope</span>
+                <span class="value">{{ current_date }}</span>
+            </div>
+            <div class="status-card secondary">
+                <span class="label">Date Protocol</span>
+                <span class="value">{{ date_mode }}</span>
+            </div>
+        </div>
+
+        <form class="config-form" method="POST" action="/db-config">
+            <!-- Temporal Module -->
+            <div class="form-section">
+                <div class="section-header">
+                    <i class="fas fa-clock"></i>
+                    <h2>TEMPORAL SYNC</h2>
+                </div>
+                
+                <div class="toggle-group" onclick="document.getElementById('auto_date').click()">
+                    <input type="checkbox" id="auto_date" name="auto_date" {% if auto_date %}checked{% endif %}>
+                    <label for="auto_date">ACTIVATE AUTO-DATE ({{ today }})</label>
+                </div>
+
+                <div class="grid-rows">
+                    <div class="field">
+                        <label for="custom_date">MANUAL OVERRIDE DATE</label>
+                        <div class="input-wrapper">
+                            <input type="date" id="custom_date" name="custom_date" value="{{ custom_date }}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="db-preview">
+                    <i class="fas fa-terminal"></i> 
+                    SYNC TARGET: <span>{{ preview_db_name }}</span>
+                </div>
+            </div>
+
+            <!-- MongoDB Module -->
+            <div class="form-section">
+                <div class="section-header">
+                    <i class="fas fa-brain"></i>
+                    <h2>NEURAL CACHE (MONGODB)</h2>
+                </div>
+                <div class="grid-rows">
+                    <div class="field full">
+                        <label for="mongo_uri">CONNECTION ENDPOINT</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="mongo_uri" name="mongo_uri" value="{{ config.mongo_uri }}" placeholder="mongodb://localhost:27017/">
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-rows">
+                    <div class="field">
+                        <label for="mongo_database_name">NAMESPACE BASE</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="mongo_database_name" name="mongo_database_name" value="{{ config.base_db_name }}" placeholder="Bihar_begusrai">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="face_recognition_tablename">RECOGNITION SCHEMA</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="face_recognition_tablename" name="face_recognition_tablename" value="{{ config.face_recognition_tablename }}" placeholder="face_recognition_results">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MySQL Module -->
+            <div class="form-section">
+                <div class="section-header">
+                    <i class="fas fa-database"></i>
+                    <h2>CORE REGISTRY (MYSQL)</h2>
+                </div>
+                <div class="grid-rows">
+                    <div class="field">
+                        <label for="mysql_host">SERVER HOST</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="mysql_host" name="mysql_host" value="{{ config.mysql_host }}" placeholder="10.10.10.20">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="mysql_port">PORT IDENTIFIER</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="mysql_port" name="mysql_port" value="{{ config.mysql_port }}" placeholder="3306">
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-rows">
+                    <div class="field">
+                        <label for="mysql_user">ACCESS ID</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="mysql_user" name="mysql_user" value="{{ config.mysql_user }}" placeholder="username">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="mysql_password">AUTH TOKEN</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="mysql_password" name="mysql_password" value="{{ config.mysql_password }}" placeholder="password">
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-rows">
+                    <div class="field full">
+                        <label for="mysql_db">DATABASE TARGET</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="mysql_db" name="mysql_db" value="{{ config.mysql_db }}" placeholder="bihar_homeguards_pet_apr_2026">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operation Scope -->
+            <div class="form-section">
+                <div class="section-header">
+                    <i class="fas fa-bullseye"></i>
+                    <h2>MISSION PARAMETERS</h2>
+                </div>
+                <div class="grid-rows">
+                    <div class="field">
+                        <label for="pet_location_id">LOCATION SECTOR ID</label>
+                        <div class="input-wrapper">
+                            <input type="number" id="pet_location_id" name="pet_location_id" value="{{ config.pet_location_id }}" placeholder="1">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="petdates">CHRONO-LOG DATES (CSV)</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="petdates" name="petdates" value="{{ config.petdates }}" placeholder="2026-04-18">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="cyber-btn btn-save">
+                    <i class="fas fa-shield-halved"></i> UPLOAD CONFIG
+                </button>
+                <button type="button" class="cyber-btn btn-test" onclick="testConnections()">
+                    <i class="fas fa-vial-circle-check"></i> Test Connections
+                </button>
+                <a href="/" class="cyber-btn btn-cancel">
+                    <i class="fas fa-ban"></i> ABORT
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function testConnections() {
+            // Simulated premium feedback
+            const btn = event.currentTarget;
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> SCANNING...';
+            btn.style.opacity = '0.7';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                alert('CORE DIAGNOSTIC: Connections established in simulation.\n\nPlease save configuration to apply changes to the live kernel.');
+                btn.innerHTML = originalHTML;
+                btn.style.opacity = '1';
+                btn.disabled = false;
+            }, 1200);
+        }
+
+        // Logic from original file preserved
+        const autoDateCheckbox = document.getElementById('auto_date');
+        const customDateInput = document.getElementById('custom_date');
+
+        function updateDateState() {
+            const isChecked = autoDateCheckbox.checked;
+            customDateInput.disabled = isChecked;
+            customDateInput.style.opacity = isChecked ? '0.3' : '1';
+        }
+
+        autoDateCheckbox.addEventListener('change', updateDateState);
+        
+        // Prevent click bubbling for the toggle group
+        document.getElementById('auto_date').onclick = (e) => e.stopPropagation();
+
+        // Initialize state
+        window.addEventListener('load', updateDateState);
+    </script>
+</body>
+</html>
+

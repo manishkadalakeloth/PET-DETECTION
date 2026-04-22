@@ -1,0 +1,1 @@
+// Background monitor removed — functionality no longer used.
